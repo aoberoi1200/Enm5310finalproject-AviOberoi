@@ -1,0 +1,57 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% ---- notation (same as in theory_draft.tex) --------------------------------
+\newcommand{\R}{\mathfrak{R}}                      % the attributes
+\newcommand{\pow}{\wp(\R)}                         % all subsets of the attributes
+\newcommand{\cl}{\operatorname{cl}_{\Sigma}}       % closure
+\newcommand{\T}{T_{\Sigma}}                        % one round of chaining
+\newcommand{\Lat}{\mathcal{L}_{\Sigma}}            % the closed sets
+\newcommand{\Mirr}{\mathcal{M}(\Lat)}              % the rows of the table
+\newcommand{\ind}[1]{\mathbf{1}\!\left[#1\right]}  % 1 if true, 0 if false
+\newcommand{\ms}[1]{\{\!\!\{#1\}\!\!\}}            % a multiset
+
+% ---- drafting aids: delete before submission --------------------------------
+\newcommand{\todo}[1]{\textcolor{red!70!black}{\textsf{[#1]}}}
+
+\title{Rules or Tables? Where the Depth Limit of\\ Learned Attribute Closure Comes From}
+\author{Avi Oberoi\\
+\normalsize ENM 5310: Data-driven Modeling and Probabilistic Scientific Computing\\
+\normalsize University of Pennsylvania, Fall 2026\\[2pt]
+\normalsize Code and Lean proofs: \url{https://github.com/aoberoi1200/Enm5310finalproject-AviOberoi}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/theory}
+\input{sections/results}
+\input{sections/conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{sections/appendix_lean}
+
+\end{document}

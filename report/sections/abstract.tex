@@ -1,0 +1,22 @@
+\begin{abstract}
+A neural network with a fixed number of layers can carry out only a
+bounded number of sequential steps, but on most problems nobody knows
+where it must fail. We study a problem where that point is known in
+advance: computing the closure of a set of attributes under functional
+dependencies, where the depth of each derived attribute counts the rounds
+of forward chaining it needs. We prove that a network reading the
+dependencies by $K$ rounds of message passing cannot tell an attribute of
+depth $K + 1$ from one that is not derivable, and confirm it on a
+depth-balanced benchmark: rule readers with $K = 1, \dots, 8$ rounds are
+exact up to depth $K$ and fail beyond it. Five-copy ensembles do not warn
+through disagreement, since the copies agree beyond their reach, on a
+hedged answer or, when trained on shallow problems only, on a confidently
+wrong one. Given the same dependencies as their Armstrong relation, a
+single round suffices at every depth: a trained one-round table reader is
+exact at every depth, even when trained on depth 1 only, and stays exact
+on larger starting sets and eleven unseen kinds of dependency sets, when
+it combines messages with a maximum rather than a sum. The depth limit
+belongs to the representation, not to the problem. The table
+characterization of closure (a classical result), the one-round network
+that reads it, and the depth limit are machine-checked in Lean.
+\end{abstract}

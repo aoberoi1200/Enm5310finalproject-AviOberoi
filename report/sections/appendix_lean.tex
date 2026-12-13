@@ -1,0 +1,41 @@
+\section{Machine-checked proofs}\label{app:lean}
+
+The statements of Sections~\ref{sec:background} and~\ref{sec:theory} were formalized in Lean~4 \citep{demoura2021}
+with Mathlib \citep{mathlib2020} and checked by
+the Lean kernel (Lean v4.37.0-rc2, 8 December 2026). The file
+\texttt{formal/FDClosure.lean} in the repository compiles with no errors,
+no warnings and no use of \texttt{sorry}; Lean reports that each theorem
+depends only on its three standard axioms.
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Statement & Name in \texttt{FDClosure.lean} \\
+\hline
+(F1), (F2) & \texttt{subset\_cl}, \texttt{cl\_closed} \\
+Lemma~\ref{lem:meet} & \texttt{closed\_sInter} \\
+Lemma~\ref{lem:least} & \texttt{cl\_subset\_of\_closed}, \texttt{cl\_eq\_sInter} \\
+Theorem~\ref{thm:table} & \texttt{mem\_cl\_iff\_rows} \\
+Corollary~\ref{cor:oneround} & \texttt{output\_eq\_one\_iff} \\
+Lemma~\ref{lem:local} & \texttt{state\_eq\_of\_agree} \\
+Theorem~\ref{thm:local} & \texttt{depth\_limit\_exact} \\
+\hline
+\end{tabular}
+\end{center}
+
+Three points where the formal text is phrased differently from the prose.
+In Lean the closure is defined by derivations (an attribute is derivable if
+it is in $X$ or is the right side of a dependency whose left side is
+derivable), and \texttt{cl\_eq\_iUnion\_rounds} proves that this equals the
+union of the rounds $\T^{k}(X)$ used here. Theorem~\ref{thm:local} is
+checked for the chain on the natural numbers $0 \to 1 \to \cdots \to K+1$.
+And the read-out $\rho$ is omitted, since equal states give equal outputs
+under any read-out.
+
+\paragraph{Prior formalizations.} Functional dependencies have been
+formalized before: Armstrong's 1974 paper in the Mizar library
+\citep{armstrong2002mizar}, the soundness and completeness of Armstrong's
+axioms in Coq \citep{benzaken2014}, and basic properties of the closure
+operator in Lean \citep{thapa2026}. To our knowledge,
+Theorem~\ref{thm:table}, Corollary~\ref{cor:oneround} and
+Theorem~\ref{thm:local} have not been machine-checked before.

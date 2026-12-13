@@ -1,0 +1,42 @@
+\section{Limitations and future work}\label{sec:limits}
+
+The table reader answers in one round because the depth was already paid
+for in building the Armstrong relation. We built tables by enumerating all
+$2^{|\R|}$ attribute sets, which limits the experiments to 20 attributes;
+our tables are small, but some dependency sets need exponentially large
+ones \citep{beeri1984}, so the cost moves rather than vanishes. All
+training data come from one random generator, and real schemas have
+structure we did not test. The rule readers' sum over left sides fails on
+wider left sides; a maximum or minimum there would probably fix this, as
+it did for the table reader, but we did not test it. Theorem~\ref{thm:local} covers message passing along
+the dependencies, not models that see the whole input, such as
+transformers \citep{merrill2023}, and our explanation of why ensemble
+members agree is not proved. Theorem~\ref{thm:table} and
+Corollary~\ref{cor:oneround} are known \citep{kautz1993,rudolph2007}; we
+add their machine-checked proofs and a trained, table-agnostic network.
+
+The natural next step is a network that builds its own table: it reads
+the rules once, writes a set of rows, and then answers every closure
+question about them in one round. Such a builder can be scored against a
+known optimum, since the meet-irreducible closed sets are the smallest
+family of rows that answers every question correctly, and the trade-off
+between rows written and rounds allowed is, to our knowledge, unexplored.
+
+\section{Conclusion}\label{sec:conclusion}
+
+We asked whether a network's depth limit on functional dependencies
+belongs to the problem or to the way it is written down. Given the rules,
+a network with $K$ rounds of message passing is exact up to depth $K$ and
+fails beyond it, as a locality argument proves it must, and an ensemble of
+such networks does not reveal the failure through disagreement. Given the
+Armstrong relation of the same rules, one round suffices at every depth,
+and a network trained only on depth-1 problems learns the exact rule when
+it combines messages with a maximum. The limit belongs to the
+representation; both theoretical facts behind this are checked in Lean.
+The open question is whether a network can learn to build such a
+representation itself, and at what cost.
+
+\paragraph{Use of AI tools.} AI tools were used to assist with code
+implementation, literature search, drafting, and formal verification of
+the proofs; the research question, experimental design, and direction of
+the project are the author's own.

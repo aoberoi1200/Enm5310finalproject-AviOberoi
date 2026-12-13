@@ -1,0 +1,171 @@
+\section{Theory}\label{sec:theory}
+
+This section proves the two facts the experiments rest on: from the table,
+one round of message passing computes the closure at every depth; from the
+rules, $K$ rounds cannot reach depth $K + 1$. The first is classical
+(Remark~\ref{rem:prior}); we prove it because the proof is short and is
+the statement we checked by machine. The second applies the standard
+locality argument for message passing \citep{loukas2020}. Every lemma and theorem here has a
+machine-checked counterpart in Lean~4 (Appendix~\ref{app:lean}).
+
+\subsection{Reading a table: one round is enough}
+
+\begin{lemma}\label{lem:meet}
+If every member of a family $\mathcal{F}$ of subsets of $\R$ is closed,
+then $\bigcap \mathcal{F}$ is closed (with $\bigcap \emptyset = \R$).
+\end{lemma}
+
+\begin{proof}
+If $(Y \to A) \in \Sigma$ and $Y \subseteq \bigcap \mathcal{F}$, then
+$Y \subseteq S$ for each $S \in \mathcal{F}$, so $A \in S$ for each, since
+each is closed. Hence $A \in \bigcap \mathcal{F}$.
+\end{proof}
+
+\begin{lemma}\label{lem:least}
+(a) If $S$ is closed and $X \subseteq S$, then $\cl(X) \subseteq S$.
+(b) $\cl(X) = \bigcap \{\, S \in \Lat : X \subseteq S \,\}$.
+\end{lemma}
+
+\begin{proof}
+(a) By induction, $\T^{k}(X) \subseteq S$ for every $k$: it holds for
+$k = 0$, and if $\T^{k}(X) \subseteq S$, each $A$ added in round $k + 1$
+has some $(Y \to A) \in \Sigma$ with $Y \subseteq \T^{k}(X) \subseteq S$,
+so $A \in S$ because $S$ is closed. (b) By (a), $\cl(X)$ lies inside every
+set intersected; by (F1) and (F2) it is one of them.
+\end{proof}
+
+\begin{definition}[Rows of the table]\label{def:rows}
+A closed set $M \neq \R$ is \emph{meet-irreducible} if
+$M \neq \bigcap \{\, S \in \Lat : M \subsetneq S \,\}$. These sets form
+$\Mirr$; with the reference row, they are the rows of our Armstrong
+relations \citep{beeri1984,mannila1986}.
+\end{definition}
+
+\begin{theorem}[Closure from the table]\label{thm:table}
+For every $X \in \pow$ and $A \in \R$:\quad
+$A \in \cl(X) \iff \forall M \in \Mirr \;\bigl( X \subseteq M \implies A \in M \bigr)$.
+\end{theorem}
+
+\begin{proof}
+($\Rightarrow$) A row $M \supseteq X$ is closed, so
+$\cl(X) \subseteq M$ by Lemma~\ref{lem:least}(a), and $A \in M$.
+
+($\Leftarrow$) Suppose $A \notin \cl(X)$; we find a row that contains $X$
+and lacks $A$. The collection
+$\mathcal{C} = \{\, S \in \Lat : X \subseteq S,\ A \notin S \,\}$ contains
+$\cl(X)$ by (F1), (F2), and is finite, so it has a member $M$ not strictly
+contained in any other member. $M$ is closed, and $M \neq \R$ since
+$A \notin M$. Every closed $S \supsetneq M$ contains $X$, so it is not in
+$\mathcal{C}$ by the choice of $M$, and therefore contains $A$. So $A$ lies
+in $\bigcap \{\, S \in \Lat : M \subsetneq S \,\}$ but not in $M$, and
+$M \in \Mirr$.
+\end{proof}
+
+\begin{corollary}[One round of message passing]\label{cor:oneround}
+Encode $X$ by $x_B = \ind{B \in X}$ and the table by
+$m_{M,B} = \ind{B \in M}$ for $M \in \Mirr$, $B \in \R$, and let
+\begin{align*}
+  a_M &= 1 - \max_{B \in \R} \; x_B\,(1 - m_{M,B})
+        && \text{(attributes to rows)},\\
+  y_A &= 1 - \max_{M \in \Mirr} \; a_M\,(1 - m_{M,A})
+        && \text{(rows to attributes)},
+\end{align*}
+with a maximum over no terms equal to $0$. Then $y_A = \ind{A \in \cl(X)}$
+for every $\Sigma$, $X$ and $A$.
+\end{corollary}
+
+\begin{proof}
+$x_B(1 - m_{M,B}) = 1$ exactly when $B \in X \setminus M$, so
+$a_M = \ind{X \subseteq M}$. Then $a_M(1 - m_{M,A}) = 1$ exactly when $M$
+contains $X$ and lacks $A$, so $y_A = 1$ exactly when no such row exists,
+which by Theorem~\ref{thm:table} is $A \in \cl(X)$.
+\end{proof}
+
+\begin{remark}[Prior work and what changes]\label{rem:prior}
+Read as Horn clauses, the dependencies have the closed sets as models.
+\citet{kautz1993} call a model \emph{characteristic} if it is not an
+intersection of other models (here: the meet-irreducible sets and $\R$),
+and their Theorem~5 says a Horn clause is entailed exactly when it holds
+in every characteristic model; for $X \to A$ that is
+Theorem~\ref{thm:table} \citep[see also][]{khardon1999,wild2017}.
+\citet{rudolph2007workshop,rudolph2007} computes the closure operator of a
+formal context with a three-layer network whose hidden units are the
+objects, which with our rows as objects is the computation of
+Corollary~\ref{cor:oneround}. There the table is written into the weights,
+by hand, one network per closure operator. In Corollary~\ref{cor:oneround}
+the table is an input, so one network with fixed weights serves every
+$\Sigma$ (for 0/1 values the products are ReLUs, $\max(0, x_B - m_{M,B})$;
+our tests check these hand-set weights). This is what lets a single network be \emph{trained} on many
+dependency sets and tested on new ones (Section~\ref{sec:results}).
+\end{remark}
+
+\subsection{\texorpdfstring{Reading rules: $K$ rounds cannot see depth $K+1$}{Reading rules: K rounds cannot see depth K+1}}
+
+\begin{definition}[$K$-round rule reader]\label{def:reader}
+Given arbitrary functions $\iota$, $F_k$, $U_k$ $(1 \le k \le K)$ and
+$\rho$, a \emph{$K$-round rule reader} $\Phi$ computes states
+\begin{align*}
+  h^{(0)}_A &= \iota\bigl(\ind{A \in X}\bigr), \qquad
+  h^{(k)}_A = U_k\Bigl( h^{(k-1)}_A,\;
+     \ms{\, F_k\bigl(\ms{ h^{(k-1)}_B : B \in Y }\bigr)
+     \;:\; (Y \to A) \in \Sigma \,} \Bigr),
+\end{align*}
+and outputs $\Phi(\Sigma, X)_A = \rho(h^{(K)}_A)$, where $\ms{\cdot}$ is
+a multiset. Each round, every dependency $Y \to A$ reads the states of $Y$
+and sends one message to $A$, which updates its state.
+\end{definition}
+
+Our rule readers have this form (Section~\ref{sec:setup}). Since the
+functions are arbitrary, what follows holds for every weight setting and
+every training procedure.
+
+\begin{definition}[Attributes within $k$ dependencies behind $A$]
+$N_0(A) = \{A\}$ and
+$N_{k+1}(A) = \{A\} \cup \bigcup_{(Y \to A) \in \Sigma} \bigcup_{B \in Y} N_k(B)$.
+An induction on $k$ shows $N_k(A) \subseteq N_{k+1}(A)$.
+\end{definition}
+
+\begin{lemma}[News travels one dependency per round]\label{lem:local}
+Let $h$ and $h'$ be the states of a rule reader on $(\Sigma, X)$ and
+$(\Sigma, X')$. If $X$ and $X'$ contain the same attributes of $N_k(A)$,
+then $h^{(k)}_A = h'^{(k)}_A$.
+\end{lemma}
+
+\begin{proof}
+By induction on $k$, for all $A$ at once. For $k = 0$, $N_0(A) = \{A\}$,
+so $\ind{A \in X} = \ind{A \in X'}$ and the states agree. For the step,
+let $X, X'$ agree on $N_{k+1}(A)$. They agree on $N_k(A) \subseteq
+N_{k+1}(A)$, so $h^{(k)}_A = h'^{(k)}_A$; and for every
+$(Y \to A) \in \Sigma$ and $B \in Y$ they agree on
+$N_k(B) \subseteq N_{k+1}(A)$, so $h^{(k)}_B = h'^{(k)}_B$. The update for
+$h^{(k+1)}_A$ thus applies the same functions to the same arguments.
+\end{proof}
+
+\begin{theorem}[Depth limit of rule readers]\label{thm:local}
+Let $K \ge 0$ and $|\R| \ge K + 2$. For every $K$-round rule reader $\Phi$
+there are $\Sigma$, $X$, $X'$ and $A$ with $A \in \cl(X)$,
+$\delta_{\Sigma,X}(A) = K + 1$, $A \notin \cl(X')$, and
+$\Phi(\Sigma, X)_A = \Phi(\Sigma, X')_A$; so $\Phi$ is wrong on one of
+the two inputs.
+\end{theorem}
+
+\begin{proof}
+Take distinct attributes $B_0, \dots, B_{K+1}$, the chain
+$\Sigma = \{\, B_{j-1} \to B_j : 1 \le j \le K+1 \,\}$, $X = \{B_0\}$,
+$X' = \emptyset$ and $A = B_{K+1}$. Chaining from $X$ gives
+$\T^{k}(X) = \{B_0, \dots, B_k\}$, so $B_{K+1}$ first appears in round
+$K + 1$; from $\emptyset$ nothing is derived, since every left side is
+non-empty. Only $B_{j-1} \to B_j$ derives $B_j$, so
+$N_K(B_{K+1}) = \{B_1, \dots, B_{K+1}\}$, which misses $B_0$, the only
+attribute where $X$ and $X'$ differ. By Lemma~\ref{lem:local} the states,
+and hence the outputs, agree.
+\end{proof}
+
+The theorem holds for every member of an ensemble, whatever its seed
+(and, adding an unused attribute to $X$ and $X'$, for non-empty starting
+sets). It concerns message passing along the dependencies only; for
+comparison, deciding closure from the rules is
+complete for polynomial time \citep{jones1976,dowling1984}, deciding it
+from the table is a first-order check over its rows and so lies in
+$\mathsf{AC}^0$ \citep{barrington1990}, and fixed-depth transformers
+compute only functions in $\mathsf{TC}^0$ \citep{merrill2023}.

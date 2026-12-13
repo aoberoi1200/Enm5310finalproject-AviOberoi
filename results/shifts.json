@@ -1,0 +1,706 @@
+{
+  "count": 500,
+  "names": {
+    "tablemax_mixed": "table reader (max), every depth",
+    "tablemax_shallow": "table reader (max), shallow only",
+    "table_mixed": "table reader (sum), every depth",
+    "table_shallow": "table reader (sum), shallow only",
+    "rules": "rule reader, K = 8, every depth",
+    "looped_shallow_K3": "looped rule reader, trained to depth 3"
+  },
+  "shifts": {
+    "as trained": {
+      "what": "random, 16 attributes, 20 FDs, left sides of 1-2",
+      "deepest": 8,
+      "mean_fds": 20.0,
+      "mean_table_rows": 29.868,
+      "largest_table": 81,
+      "scores": {
+        "tablemax_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "tablemax_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 0.9999444961547852,
+          "copy_min": 0.9997224807739258,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "rules": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "looped_shallow_K3": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 1
+        }
+      }
+    },
+    "left sides 3-4": {
+      "what": "left sides of 3 or 4 attributes, starting sets of 4 to 6",
+      "deepest": 8,
+      "mean_fds": 20.0,
+      "mean_table_rows": 254.77,
+      "largest_table": 394,
+      "scores": {
+        "tablemax_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "tablemax_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_mixed": {
+          "ensemble": 0.9580181837081909,
+          "derivable": 0.9411764740943909,
+          "not_derivable": 0.9608666896820068,
+          "copy_mean": 0.9376323819160461,
+          "copy_min": 0.9003403782844543,
+          "copy_max": 0.9761724472045898,
+          "copies": 5
+        },
+        "table_shallow": {
+          "ensemble": 0.8549546003341675,
+          "derivable": 0.040522877126932144,
+          "not_derivable": 0.9927039742469788,
+          "copy_mean": 0.8657715678215027,
+          "copy_min": 0.8526853322982788,
+          "copy_max": 0.90317702293396,
+          "copies": 5
+        },
+        "rules": {
+          "ensemble": 0.5329046845436096,
+          "derivable": 1.0,
+          "not_derivable": 0.4539022743701935,
+          "copy_mean": 0.5373298048973083,
+          "copy_min": 0.5272314548492432,
+          "copy_max": 0.5467095375061035,
+          "copies": 5
+        },
+        "looped_shallow_K3": {
+          "ensemble": 0.5225037932395935,
+          "derivable": 1.0,
+          "not_derivable": 0.4417422115802765,
+          "copy_mean": 0.5225037932395935,
+          "copy_min": 0.5225037932395935,
+          "copy_max": 0.5225037932395935,
+          "copies": 1
+        }
+      }
+    },
+    "left sides 1-4": {
+      "what": "left sides of 1 to 4 attributes",
+      "deepest": 8,
+      "mean_fds": 20.0,
+      "mean_table_rows": 75.906,
+      "largest_table": 179,
+      "scores": {
+        "tablemax_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "tablemax_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_mixed": {
+          "ensemble": 0.9997220635414124,
+          "derivable": 1.0,
+          "not_derivable": 0.9996800422668457,
+          "copy_mean": 0.9996109008789062,
+          "copy_min": 0.9993051886558533,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_shallow": {
+          "ensemble": 0.998749315738678,
+          "derivable": 1.0,
+          "not_derivable": 0.9985602498054504,
+          "copy_mean": 0.9987771034240722,
+          "copy_min": 0.9977765679359436,
+          "copy_max": 0.9995831251144409,
+          "copies": 5
+        },
+        "rules": {
+          "ensemble": 0.9426069855690002,
+          "derivable": 1.0,
+          "not_derivable": 0.9339305758476257,
+          "copy_mean": 0.9442190170288086,
+          "copy_min": 0.9408004283905029,
+          "copy_max": 0.9481656551361084,
+          "copies": 5
+        },
+        "looped_shallow_K3": {
+          "ensemble": 0.9369093775749207,
+          "derivable": 1.0,
+          "not_derivable": 0.927371621131897,
+          "copy_mean": 0.9369093775749207,
+          "copy_min": 0.9369093775749207,
+          "copy_max": 0.9369093775749207,
+          "copies": 1
+        }
+      }
+    },
+    "10 FDs": {
+      "what": "half as many FDs",
+      "deepest": 5,
+      "mean_fds": 10.0,
+      "mean_table_rows": 23.666,
+      "largest_table": 45,
+      "scores": {
+        "tablemax_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "tablemax_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "rules": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "looped_shallow_K3": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 1
+        }
+      }
+    },
+    "40 FDs": {
+      "what": "twice as many FDs",
+      "deepest": 10,
+      "mean_fds": 40.0,
+      "mean_table_rows": 13.062,
+      "largest_table": 46,
+      "scores": {
+        "tablemax_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "tablemax_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 0.9991968989372253,
+          "copy_min": 0.9959844946861267,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "rules": {
+          "ensemble": 0.9973691701889038,
+          "derivable": 0.9962701201438904,
+          "not_derivable": 1.0,
+          "copy_mean": 0.9969537615776062,
+          "copy_min": 0.9963998794555664,
+          "copy_max": 0.9973691701889038,
+          "copies": 5
+        },
+        "looped_shallow_K3": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 1
+        }
+      }
+    },
+    "12 attributes": {
+      "what": "12 attributes, 15 FDs",
+      "deepest": 7,
+      "mean_fds": 15.0,
+      "mean_table_rows": 17.894,
+      "largest_table": 39,
+      "scores": {
+        "tablemax_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "tablemax_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_mixed": {
+          "ensemble": 0.9313989281654358,
+          "derivable": 1.0,
+          "not_derivable": 0.8985795378684998,
+          "copy_mean": 0.9382013797760009,
+          "copy_min": 0.8745195865631104,
+          "copy_max": 0.998270571231842,
+          "copies": 5
+        },
+        "table_shallow": {
+          "ensemble": 0.9934665560722351,
+          "derivable": 1.0,
+          "not_derivable": 0.9903408885002136,
+          "copy_mean": 0.9464642524719238,
+          "copy_min": 0.7990007400512695,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "rules": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "looped_shallow_K3": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 1
+        }
+      }
+    },
+    "20 attributes": {
+      "what": "20 attributes, 25 FDs",
+      "deepest": 11,
+      "mean_fds": 25.0,
+      "mean_table_rows": 47.434,
+      "largest_table": 139,
+      "scores": {
+        "tablemax_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "tablemax_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_mixed": {
+          "ensemble": 0.8023874163627625,
+          "derivable": 0.0010970927542075515,
+          "not_derivable": 1.0,
+          "copy_mean": 0.8024525165557861,
+          "copy_min": 0.8022788763046265,
+          "copy_max": 0.8029299974441528,
+          "copies": 5
+        },
+        "table_shallow": {
+          "ensemble": 0.8022788763046265,
+          "derivable": 0.0005485463771037757,
+          "not_derivable": 1.0,
+          "copy_mean": 0.8026261568069458,
+          "copy_min": 0.8021703958511353,
+          "copy_max": 0.8037981390953064,
+          "copies": 5
+        },
+        "rules": {
+          "ensemble": 0.9988062977790833,
+          "derivable": 0.9939659833908081,
+          "not_derivable": 1.0,
+          "copy_mean": 0.9988062977790833,
+          "copy_min": 0.9988062977790833,
+          "copy_max": 0.9988062977790833,
+          "copies": 5
+        },
+        "looped_shallow_K3": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 1
+        }
+      }
+    },
+    "chain": {
+      "what": "one chain through all 16 attributes, depth up to 15",
+      "deepest": 15,
+      "mean_fds": 15.0,
+      "mean_table_rows": 16.0,
+      "largest_table": 16,
+      "scores": {
+        "tablemax_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "tablemax_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "rules": {
+          "ensemble": 0.8813333511352539,
+          "derivable": 0.771794855594635,
+          "not_derivable": 1.0,
+          "copy_mean": 0.8813333511352539,
+          "copy_min": 0.8813333511352539,
+          "copy_max": 0.8813333511352539,
+          "copies": 5
+        },
+        "looped_shallow_K3": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 1
+        }
+      }
+    },
+    "cycle": {
+      "what": "a ring of 16 attributes, depth up to 15",
+      "deepest": 15,
+      "mean_fds": 16.0,
+      "mean_table_rows": 1.0,
+      "largest_table": 1,
+      "scores": {
+        "tablemax_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": null,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "tablemax_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": null,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": null,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": null,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "rules": {
+          "ensemble": 0.5333333611488342,
+          "derivable": 0.5333333611488342,
+          "not_derivable": null,
+          "copy_mean": 0.5333333611488342,
+          "copy_min": 0.5333333611488342,
+          "copy_max": 0.5333333611488342,
+          "copies": 5
+        },
+        "looped_shallow_K3": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": null,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 1
+        }
+      }
+    },
+    "key": {
+      "what": "one attribute determines all the others",
+      "deepest": 3,
+      "mean_fds": 19.848,
+      "mean_table_rows": 20.248,
+      "largest_table": 68,
+      "scores": {
+        "tablemax_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "tablemax_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 0.9995030403137207,
+          "copy_min": 0.9975152015686035,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "rules": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "looped_shallow_K3": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 1
+        }
+      }
+    },
+    "merge": {
+      "what": "two chains joined by one two-attribute FD",
+      "deepest": 8,
+      "mean_fds": 14.0,
+      "mean_table_rows": 18.0,
+      "largest_table": 18,
+      "scores": {
+        "tablemax_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "tablemax_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_mixed": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "table_shallow": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "rules": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 5
+        },
+        "looped_shallow_K3": {
+          "ensemble": 1.0,
+          "derivable": 1.0,
+          "not_derivable": 1.0,
+          "copy_mean": 1.0,
+          "copy_min": 1.0,
+          "copy_max": 1.0,
+          "copies": 1
+        }
+      }
+    }
+  }
+}

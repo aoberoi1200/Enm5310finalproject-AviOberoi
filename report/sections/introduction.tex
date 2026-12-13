@@ -1,0 +1,77 @@
+\section{Introduction}\label{sec:intro}
+
+Learned models increasingly stand in for procedures that were once written
+by hand, from components of database systems to step-by-step logical
+reasoning. A network with a fixed number of layers can carry out only a
+bounded number of sequential steps. On a problem whose instances need more
+steps than that, it must fail somewhere. Usually nobody knows where, so
+when a network fails, it is hard to tell whether it could not learn the
+procedure or could not represent it.
+
+This paper studies a problem where the failure point is known in advance:
+computing the closure of a set of attributes under functional
+dependencies. The closure is computed exactly by forward chaining
+\citep{beeri1979}, so every prediction can be checked. The number of
+chaining rounds an attribute needs, its \emph{depth}, is visible in every
+instance, and the problem is complete for polynomial time
+\citep{jones1976,dowling1984}, so it is believed to be inherently
+sequential. A network that reads the dependencies by $K$ rounds of message
+passing cannot tell an attribute of depth $K + 1$ from one that is not
+derivable at all (Theorem~\ref{thm:local}), so the depth at which it must
+fail is fixed before any training begins.
+
+The same dependency set can also be written down as a table. Its
+\emph{Armstrong relation} satisfies exactly the dependencies that the set
+implies \citep{armstrong1974,beeri1984}, and from it the closure can be
+read off in one step: an attribute is in the closure of $X$ exactly when
+every row that contains $X$ also contains it
+(Theorem~\ref{thm:table}, \citealp{kautz1993}). The work does not
+disappear; it moves into building the table, which can be exponentially
+larger than the rules \citep{beeri1984}. The comparison asks whether a
+network's depth limit belongs to the problem or to the way the problem is
+written down.
+
+We train rule readers with $K = 1, \dots, 8$ rounds and a one-round table
+reader, each from five seeds, on a benchmark balanced across depths 0 to
+8, and test them on held-out instances, larger starting sets and eleven
+kinds of dependency sets they never saw (questions in
+Section~\ref{sec:problem}).
+
+The answers are sharp. Every $K$-round rule reader is exact up to depth
+$K$ and fails beyond it, in exactly the pattern Theorem~\ref{thm:local}
+forces. Its ensemble does not warn through disagreement: the five copies
+agree beyond their reach, either on a hedged probability or, when trained
+only on shallow problems, on a confidently wrong ``not derivable''
+\citep{lakshminarayanan2017,vieira2026}. The one-round table reader, given
+the Armstrong relation of the same dependencies, is exact at every depth,
+including when it was trained only on depth 1, and stays exact on larger
+starting sets and on all eleven shifted test sets, including chains of
+depth 15, provided it combines messages with a maximum rather than a sum
+\citep{velickovic2020,xu2021}. A rule reader that repeats one round until
+nothing changes also follows chains far past its training depth
+\citep{schwarzschild2021}, in a pilot with one seed. On this problem the
+depth limit belongs to the representation, not to the problem.
+
+\paragraph{Contributions.}
+\begin{itemize}[leftmargin=*]
+  \item A depth-balanced benchmark for learned attribute closure, in which
+        the depth at which a $K$-round network must fail is known in
+        advance (Section~\ref{sec:problem}).
+  \item An experimental comparison of two ways of handing the same
+        dependency set to a network: as rules, read by message passing,
+        and as its Armstrong relation, read in one round. To our knowledge
+        this is the first network trained to read Armstrong relations of
+        dependency sets it has not seen (Section~\ref{sec:results}).
+  \item Evidence that the members of a deep ensemble agree where they fail
+        for lack of depth. Trained on every depth, they agree on a hedged
+        answer, so any warning comes from each network's own probability
+        and not from disagreement; trained on shallow problems, they agree
+        on a confidently wrong answer, and nothing warns at all
+        (Section~\ref{sec:results}).
+  \item Machine-checked proofs, in Lean~4 with Mathlib, of the table
+        characterization of closure (a classical result), of the one-round
+        network that reads the table, and of a depth limit for every
+        $K$-round rule reader (Section~\ref{sec:theory} and
+        Appendix~\ref{app:lean}). To our knowledge these three statements
+        have not been machine-checked before.
+\end{itemize}

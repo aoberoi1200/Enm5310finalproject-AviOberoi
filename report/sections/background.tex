@@ -1,0 +1,116 @@
+\section{Background and problem statement}\label{sec:background}
+
+\subsection{Functional dependencies and their closure}
+
+Throughout, $\R$ is a finite set of attributes and $\pow$ the set of its
+subsets. A \emph{functional dependency} $Y \to A$, with $Y \in \pow$ and
+$A \in \R$, states that any two rows of a table that agree on $Y$ also
+agree on $A$. Armstrong's axioms derive exactly the dependencies that a
+set $\Sigma$ implies \citep{armstrong1974}, and whether $\Sigma$ implies
+$X \to A$ comes down to computing the \emph{closure} of $X$, which forward
+chaining does in linear time \citep{beeri1979}.
+
+\begin{definition}[Chaining, closure, depth]\label{def:closure}
+One round of chaining is the map $\T : \pow \to \pow$,
+$\T(S) = S \cup \{\, A : (Y \to A) \in \Sigma \text{ for some } Y \subseteq S \,\}$.
+With $\T^{0}(S) = S$ and $\T^{k+1}(S) = \T(\T^{k}(S))$, the closure of $X$
+is $\cl(X) = \bigcup_{k \ge 0} \T^{k}(X)$, and the \emph{depth} of
+$A \in \cl(X)$ is $\delta_{\Sigma,X}(A) = \min\{\, k : A \in \T^{k}(X) \,\}$.
+\end{definition}
+
+\begin{definition}[Closed sets]\label{def:closed}
+$S \in \pow$ is \emph{closed} if $\T(S) = S$, that is, if $Y \subseteq S$
+implies $A \in S$ for every $(Y \to A) \in \Sigma$. The closed sets form
+the collection $\Lat$.
+\end{definition}
+
+Two facts are used repeatedly: (F1) $X \subseteq \cl(X)$, since
+$\T^{0}(X) = X$; and (F2) $\cl(X)$ is closed, since the sets
+$\T^{k}(X)$ grow inside the finite set $\R$ and so stop changing at some
+$k$, where $\cl(X) = \T^{k}(X) = \T^{k+1}(X) = \T(\cl(X))$.
+
+\begin{example}\label{ex:chain}
+For $\R = \{A, B, C\}$, $\Sigma = \{A \to B,\; B \to C\}$ and $X = \{A\}$,
+chaining gives $\T^{1}(X) = \{A, B\}$ and $\T^{2}(X) = \R$, so
+$\delta(B) = 1$ and $\delta(C) = 2$. The closed sets are $\emptyset$,
+$\{C\}$, $\{B, C\}$ and $\R$.
+\end{example}
+
+Read as a propositional formula, $Y \to A$ is the Horn clause
+$\bigwedge_{B \in Y} B \Rightarrow A$, and implication of dependencies is
+Horn-clause entailment \citep{fagin1982}, a problem complete for
+polynomial time \citep{jones1976,dowling1984} and so believed to be
+inherently sequential. The number of sequential steps is visible in every
+instance, as the depth.
+
+\subsection{Armstrong relations}
+
+A table over $\R$ is an \emph{Armstrong relation} for $\Sigma$ if it
+satisfies every dependency that $\Sigma$ implies and violates every other
+one. Every $\Sigma$ has one \citep{armstrong1974}; it has been used as a
+sample of data shown to database designers \citep{mannila1986}, and some
+dependency sets need one exponentially larger than $\Sigma$
+\citep{beeri1984}. It can be built from a reference row and one row for
+each closed set that is not an intersection of larger closed sets
+(Definition~\ref{def:rows}): that row equals the reference row on the
+closed set and differs from every other row elsewhere \citep{beeri1984}.
+For Example~\ref{ex:chain}, the sets $\emptyset$, $\{C\}$ and $\{B, C\}$
+give, over $(A, B, C)$, the rows $(0,0,0)$ (reference), $(1,1,1)$,
+$(2,2,0)$ and $(3,0,0)$; this table satisfies $B \to C$ and violates
+$C \to B$, which $\Sigma$ does not imply.
+Our networks read such a table through its 0/1 pattern of agreement with
+the reference row: one row per closed set $M$, with entry $\ind{B \in M}$
+for each attribute $B$.
+
+\subsection{Related work}
+
+\paragraph{Reasoning from models.} For Horn theories, entailment can be
+decided from a small set of \emph{characteristic models} instead of the
+rules \citep{kautz1993,kautz1995,khardon1996}, and \citet{khardon1999}
+connect this to Armstrong relations. Theorem~\ref{thm:table} is the
+dependency form of these results \citep{wild2017}.
+\citet{rudolph2007workshop,rudolph2007} hand-wires a network that computes
+the closure operator of one fixed table (Remark~\ref{rem:prior}).
+
+\paragraph{Learned reasoning and depth.} In a message-passing network
+\citep{gilmer2017} information travels one edge per round, so a network
+with few rounds cannot combine information from far apart
+\citep{loukas2020}; transformers with fixed depth and logarithmic precision
+compute only functions in $\mathsf{TC}^0$ \citep{merrill2023}.
+\citet{vompa2026} found that deep transformers deduce over Horn clauses
+nearly as well without written-out steps as with them, but need those
+steps to reach depths beyond training, and \citet{mejri2026} constructs
+differentiable models whose iterates reach the exact fixed point of a Horn
+program.
+% Vompa and Tammet, Mejri, and Vieira et al.: read at abstract level only.
+Networks that execute graph algorithms extrapolate better with maximum
+than with sum aggregation \citep{velickovic2020,xu2021}, and recurrent
+networks that repeat one block solve larger instances by running longer
+\citep{schwarzschild2021}.
+
+\paragraph{Uncertainty.} Deep ensembles estimate uncertainty from
+networks trained from different random starts
+\citep{lakshminarayanan2017}; their estimates degrade under dataset shift
+\citep{ovadia2019}, and on graph benchmarks their members converge to
+nearly the same predictions \citep{vieira2026}. In those studies the
+point at which a model should fail is not known in advance; in ours it
+is.
+
+\subsection{Problem statement}\label{sec:problem}
+
+An instance is a triple $(\R, \Sigma, X)$. For each attribute $A$ a model
+outputs $p_\theta(A)$, its probability that $A \in \cl(X)$, and is trained
+with cross-entropy against labels from exact chaining (maximum likelihood
+with each label a Bernoulli outcome). The dependency set reaches the
+model in one of two forms: as \emph{rules}, a graph with one node per
+attribute and one per dependency, read by message passing, where one round
+can mirror one round of chaining; or as a \emph{table}, its Armstrong
+relation, read by one round of message passing between attributes and
+rows. We ask three questions.
+\begin{enumerate}[label=(Q\arabic*),itemsep=0pt]
+  \item Where exactly does a network with $K$ rounds stop computing
+        closures correctly?
+  \item Does an ensemble of such networks signal where it is wrong?
+  \item Is the limit a property of the problem, or of the form in which
+        the problem is given?
+\end{enumerate}
