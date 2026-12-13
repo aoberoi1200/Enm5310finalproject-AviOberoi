@@ -20,6 +20,10 @@ Learned models increasingly stand in for exact, step-by-step procedures. A model
 - **Copies of the network do not disagree beyond their reach.** Trained on every depth, each copy gives nearly the same hedged, calibrated probability, so the uncertainty sits in each network's own output and the disagreement between copies stays near zero. Trained on shallow problems only, every copy is confidently wrong.
 - **The limit belongs to the form of the input.** Given the same dependency set as a table (its Armstrong relation) in place of a list of rules, a network with a single round is correct at every depth, including when it has only ever trained on problems of depth 1.
 
+![Accuracy by attribute depth for rule readers with K rounds and the one-round table reader](report/figures/accuracy_by_depth.png)
+
+Each row is a network and each column a depth. Rule readers are exact up to the staircase and fail past it; the table reader (bottom row) is exact everywhere. The price is the table itself: in the worst case an Armstrong relation is exponentially larger than the rules, so the work moves into building it.
+
 ## The problem
 
 Given a set of attributes $R$, a set of functional dependencies $F$, and a starting set $X \subseteq R$, the **closure** $X^+$ is everything derivable from $X$ using $F$. It is computed by forward chaining: in each round, every dependency whose left side is already derived adds its right side. The **depth** of an attribute is the round in which it first appears.
@@ -52,15 +56,13 @@ Every split holds every depth. A depth cut-off can be applied when loading, so t
 
 | Part | State |
 | --- | --- |
-| Exact closure and depths | Done, tested |
-| Random instance generator | Done, tested |
-| Depth-balanced dataset and shortcut check | Done, tested |
-| Message-passing network | Done, tested; memorizes a small batch |
-| Training script (both designs, fixed and looped) | Done, tested |
-| Ensemble analysis: uncertainty, detection, calibration | Done, tested |
-| Armstrong relations and the table reader | Done, tested |
-| Experiments | In progress |
-| Report | Not started |
+| Exact closure, instance generator, depth-balanced dataset | Done, tested |
+| Rule readers ($K = 1$ to $8$, both designs, five seeds each) | Trained and scored |
+| Table readers (max and sum, both designs, five seeds each) | Trained and scored |
+| Ensemble analysis: uncertainty, detection, calibration | Done; results in `results/` |
+| Larger starting sets and eleven shifted dependency sets | Done; results in `results/` |
+| Lean 4 proofs of both theorems and the one-round network | Done; `formal/FDClosure.lean` compiles with no `sorry` |
+| Report | Written; source in `report/` |
 
 ## Quickstart
 
