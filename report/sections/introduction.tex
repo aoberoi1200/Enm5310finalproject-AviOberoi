@@ -14,27 +14,28 @@ records when each attribute first appears. We call that round its
 polynomial time \citep{jones1976,dowling1984} and is therefore believed
 to be inherently sequential.
 
-For any rule reader with $K$ rounds of message passing, we can choose
-a chain whose last attribute has depth $K + 1$ when we start from the
-first attribute. From the empty set it is not derivable. The network
-must give the same answer in both cases (Theorem~\ref{thm:local}).
+Theorem~\ref{thm:local} makes this precise: for every rule reader with
+$K$ rounds of message passing there is such a chain, whose last attribute
+has depth $K + 1$, on which it gives the same answer in both cases.
 
 What if we give the network the same dependencies in a table?
 An \emph{Armstrong relation} satisfies exactly the dependencies implied
-by the rules \citep{armstrong1974,beeri1984}. In our encoding, we can
-check the rows in parallel. An attribute belongs to the closure of $X$
-if and only if every row containing $X$ also contains that attribute
+by the rules \citep{armstrong1974,beeri1984}. We encode each row as the
+set of attributes on which it agrees with a fixed reference row. An
+attribute then belongs to the closure of $X$ if and only if every row
+containing $X$ also contains it, and the rows can be checked in parallel
 (Theorem~\ref{thm:table}, see [\citealp{kautz1993}]). The cost is in building
 the table, which can be exponentially larger than the rules
 \citep{beeri1984}.
 
 We train rule readers with $K = 1, \dots, 8$ rounds and a one-round
-table reader, each from five seeds. We balance the benchmark across depths
-0 to 8. Alongside the held-out instances, we test larger starting sets
-and eleven families of dependency sets (Section~\ref{sec:problem}).
+table reader, each from five seeds. We balance the benchmark across
+instance depths 0 to 8. Alongside the held-out instances, we test larger
+starting sets and eleven families of dependency sets
+(Section~\ref{sec:results}).
 
-Each $K$-round rule-reader ensemble is exact through depth $K$ on the
-benchmark. Beyond that depth, the errors are consistent with
+On the benchmark, each $K$-round rule-reader ensemble classifies every
+derivable attribute of depth at most $K$ correctly. Beyond that depth, the errors are consistent with
 Theorem~\ref{thm:local}, but how the networks err depends on what they
 saw in training. With examples from every depth, the five members tend
 to hedge together. With only shallow examples, they confidently agree
@@ -52,16 +53,14 @@ chains well beyond its training depth
 \begin{itemize}[leftmargin=*]
   \item A depth-balanced benchmark for learned attribute closure with a
         known worst-case depth limit for a $K$-round rule reader
-        (Section~\ref{sec:problem}).
+        (Section~\ref{sec:setup}).
   \item A comparison of networks that read the same dependencies as rules
         or as an Armstrong relation. To our knowledge, our table reader
         is the first network trained to read Armstrong relations for
         previously unseen dependency sets (Section~\ref{sec:results}).
-  \item An analysis of ensemble uncertainty at the depth limit. With
-        training across depths, most of the uncertainty comes from the
-        individual predictions. With shallow training, even confidently
-        wrong predictions show almost no disagreement
-        (Section~\ref{sec:results}).
+  \item An analysis of ensemble uncertainty at the depth limit: what
+        warning there is comes from each network's own probability, not
+        from disagreement among the members (Section~\ref{sec:results}).
   \item Proofs in Lean~4 with Mathlib of the table characterization of
         closure (a classical result), the one-round computation and the
         depth limit for every $K$-round rule reader

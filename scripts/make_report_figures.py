@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 import sys
 from collections import Counter
@@ -223,19 +224,29 @@ def pct(x: float) -> str:
     return f"{100 * x:.1f}"
 
 
+def two_figures(x: float) -> str:
+    """x to two significant figures, written out (0.00017, 0.070)."""
+    if x <= 0:
+        return "0"
+    return f"{x:.{max(0, 1 - math.floor(math.log10(x)))}f}"
+
+
 def table_ensemble(res: dict) -> str:
     E = res["ensemble_test"]["designs"]["mixed"]
-    lines = [r"\begin{tabular}{rcccccc}", r"\toprule",
-             r"$K$ & \multicolumn{2}{c}{Accuracy (\%)} & \multicolumn{2}{c}{One step past reach (bits)} & \multicolumn{2}{c}{AUROC for beyond reach} \\",
-             r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}",
-             r" & not derivable & depth $K{+}1$ & total & disagreement & total & disagreement \\", r"\midrule"]
+    lines = [r"\begin{tabular}{rcccccccc}", r"\toprule",
+             r" & \multicolumn{2}{c}{Accuracy (\%)} & \multicolumn{2}{c}{One step past reach (bits)}"
+             r" & \multicolumn{2}{c}{AUROC, errors} & \multicolumn{2}{c}{AUROC, beyond reach} \\",
+             r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}",
+             r"$K$ & not deriv. & depth $K{+}1$ & total & disagr. & total & disagr. & total & disagr. \\",
+             r"\midrule"]
     for k in range(1, 8):
         d = E[str(k)]
         bd = d["by_depth"]
         nxt = bd[str(k + 1)]
+        t, g = d["detect"]["total"], d["detect"]["disagreement"]
         lines.append(f"{k} & {pct(bd['not derivable']['accuracy'])} & {pct(nxt['accuracy'])} & "
-                     f"{nxt['total']:.2f} & {nxt['disagreement']:.3f} & "
-                     f"{d['detect']['total']['beyond_reach']:.3f} & {d['detect']['disagreement']['beyond_reach']:.3f} \\\\")
+                     f"{nxt['total']:.2f} & {two_figures(nxt['disagreement'])} & "
+                     f"{t['errors']:.2f} & {g['errors']:.2f} & {t['beyond_reach']:.2f} & {g['beyond_reach']:.2f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lines) + "\n"
 

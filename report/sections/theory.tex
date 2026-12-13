@@ -1,12 +1,11 @@
 \section{Theory}\label{sec:theory}
 
-A table reader can compute closure in one round at any depth. A rule
-reader with $K$ rounds can already fail at depth $K + 1$. We include
-the short proof of the classical table result (Remark~\ref{rem:prior})
-to make clear what we checked in Lean. For the rule reader, we use the
-standard locality argument for message passing \citep{loukas2020}.
-Every lemma and theorem here has a machine-checked counterpart in
-Lean~4 (Appendix~\ref{app:lean}).
+A table reader can compute closure in one round at any depth; a rule
+reader with $K$ rounds can already fail at depth $K + 1$. The table
+result is classical (Remark~\ref{rem:prior}), and for the rule reader we
+use the standard locality argument for message passing
+\citep{loukas2020}. Every lemma and theorem here has a machine-checked
+counterpart in Lean~4 (Appendix~\ref{app:lean}).
 
 \subsection{Reading a table: one round is enough}
 
@@ -83,22 +82,21 @@ which by Theorem~\ref{thm:table} is $A \in \cl(X)$.
 
 \begin{remark}[Prior work and what changes]\label{rem:prior}
 Read as Horn clauses, the dependencies have the closed sets as models.
-\citet{kautz1993} call a model \emph{characteristic} if it is not an
-intersection of other models (here: the meet-irreducible sets and $\R$),
-and their Theorem~5 says a Horn clause is entailed exactly when it holds
-in every characteristic model; for $X \to A$ that is
+The characteristic models of \citet{kautz1993} are here the
+meet-irreducible sets and $\R$, and their Theorem~5 says a Horn clause is
+entailed exactly when it holds in every characteristic model; for $X \to A$ that is
 Theorem~\ref{thm:table} \citep[see also][]{khardon1999,wild2017}.
-\citet{rudolph2007workshop,rudolph2007} uses a three-layer network to
-compute the closure operator of a formal context. Each hidden unit
-represents an object. Taking our rows as objects gives the computation
-in Corollary~\ref{cor:oneround}. In that construction, the weights
-encode a particular table, so each closure operator needs its own
-network. In Corollary~\ref{cor:oneround}, the table is an input. The
-same weights work for every $\Sigma$. For 0/1 inputs, the products
-reduce to ReLUs of the form $\max(0, x_B - m_{M,B})$. We test these
-hand-set weights and also \emph{train} a single network on many
-dependency sets before testing it on new ones
-(Section~\ref{sec:results}).
+\citet{rudolph2007workshop,rudolph2007} computes the closure operator of
+a formal context with a three-layer network whose hidden units are the
+objects; with our rows as objects this is the computation in
+Corollary~\ref{cor:oneround}. There the weights encode one particular
+table, so each closure operator needs its own network. In
+Corollary~\ref{cor:oneround} the table is an input, and the same weights
+work for every $\Sigma$. For 0/1 inputs, the products
+reduce to ReLUs of the form $\max(0, x_B - m_{M,B})$, and a unit test in
+our repository checks these hand-set weights against exact closures. In
+Section~\ref{sec:results} we \emph{train} networks of this shape on many
+dependency sets and test them on new ones.
 \end{remark}
 
 \subsection{\texorpdfstring{Reading rules: $K$ rounds cannot see depth $K+1$}{Reading rules: K rounds cannot see depth K+1}}
@@ -164,10 +162,8 @@ and hence the outputs, agree.
 \end{proof}
 
 The same pair of inputs works for every ensemble member, regardless
-of seed. Adding an unused attribute to both $X$ and $X'$ gives
-non-empty starting sets. The theorem concerns only message passing
-along dependencies. For comparison, deciding closure from rules is
-complete for polynomial time \citep{jones1976,dowling1984}. The table
-test is first-order over the rows and hence lies in $\mathsf{AC}^0$
-\citep{barrington1990}. Fixed-depth transformers with logarithmic
-precision compute only functions in $\mathsf{TC}^0$ \citep{merrill2023}.
+of seed. If $|\R| \ge K + 3$, adding an unused attribute to both $X$
+and $X'$ gives non-empty starting sets. The theorem concerns only message passing
+along dependencies. The table test, by contrast, is first-order over the
+rows and hence lies in $\mathsf{AC}^0$, the constant-depth circuits of
+AND and OR gates \citep{barrington1990}.

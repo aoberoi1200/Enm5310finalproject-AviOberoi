@@ -4,19 +4,22 @@
 
 \paragraph{Data.} Each benchmark instance has $|\R| = 16$ attributes and
 exactly 20 dependencies. Each left side and each starting set consists
-of one or two randomly chosen attributes. Of
-20{,}000 random instances, 40\% yield no new attributes and just 0.3\% reach
-depth 8. We use rejection sampling to balance the data by instance depth,
-the greatest depth of any attribute in the closure. At each depth from
-0 to 8, we split 2{,}000 instances into 1{,}600 / 200 / 200 for training,
-validation and testing. Fixing the number of dependencies prevents the
-model from using it to infer depth. Unless stated otherwise, we score
+of one or two randomly chosen attributes. Such instances are mostly
+shallow: in a sample of 20{,}000, 40\% yield no new attributes and just
+0.3\% reach depth 8. We therefore balance by \emph{instance depth}, the
+greatest depth of any attribute in the closure: we keep drawing
+instances, discarding those whose depth is already full, until each depth
+from 0 to 8 holds 2{,}000, and split each depth 1{,}600 / 200 / 200 for
+training, validation and testing. No validation or test instance shares
+its dependency set with a training instance. Fixing the number of
+dependencies prevents the model from using it to infer depth. Unless stated otherwise, we score
 attributes outside the starting set on the 1{,}800 test instances.
 
 \paragraph{Designs.} In the \emph{mixed} design, we train on all depths.
-In the \emph{shallow} design, a $K$-round rule reader trains on depths
-up to $K$ and a table reader on depths up to 1. We test both designs
-at every depth.
+In the \emph{shallow} design, a $K$-round rule reader trains on instances
+of depth at most $K$ and a table reader on instances of depth at most 1,
+with validation restricted to the same depths. We test both designs at
+every depth.
 
 \paragraph{Networks.} The \emph{rule reader} uses $K$ rounds
 (Definition~\ref{def:reader}), hidden size 64 and separate weights for
@@ -26,12 +29,10 @@ sum incoming messages and update their states with a gated recurrent
 unit. A linear readout gives the logit. The only initial feature is
 membership in the starting set. We train readers for
 $K = 1, \dots, 8$.
-
 The \emph{looped rule reader} shares weights across
 rounds. We train it with $K = 3$ on shallow instances. At test
 time we stop when no probability changes by more than $10^{-3}$ or
 after 32 rounds. This pilot uses one seed.
-
 The \emph{table reader} passes learned messages from attributes to rows and back in one
 round (Corollary~\ref{cor:oneround}). It uses hidden size 64 and takes
 either the maximum or the sum of incoming messages.
@@ -42,16 +43,17 @@ and gradient norm clipping at 1.0. We keep the epoch with the lowest
 validation loss over 40 epochs for rule readers and 15 (mixed) or 60
 (shallow) for table readers. We use PyTorch \citep{paszke2019} and,
 except for the pilot, train from five seeds per ensemble.
-
 For predictions $p_1, \dots, p_5$ with mean $\bar p$, \emph{total
 uncertainty} is the binary entropy $H(\bar p)$ in bits. Subtracting
 the members' mean entropy gives \emph{disagreement},
-$H(\bar p) - \frac{1}{5}\sum_i H(p_i)$. We measure how well each
-score flags attributes beyond reach (depth $> K$) by the area under
-the ROC curve (AUROC), where 1 is perfect and 0.5 is chance. We also
-report expected calibration error over ten probability bins.
+$H(\bar p) - \frac{1}{5}\sum_i H(p_i)$. The ensemble predicts
+``derivable'' when $\bar p > 0.5$. We measure how well each score flags
+the ensemble's errors, and separately the attributes beyond reach (depth
+$> K$), against all other scored attributes by the area under the ROC
+curve (AUROC), where 1 is perfect and 0.5 is chance. We also report
+expected calibration error over ten equal-width probability bins.
 
-\subsection{\texorpdfstring{Q1: exact predictions through depth $K$ with $K$ rounds}{Q1: exact predictions through depth K with K rounds}}
+\subsection{\texorpdfstring{Q1: no errors on derivable attributes through depth $K$}{Q1: no errors on derivable attributes through depth K}}
 
 \begin{figure}[t]
 \centering
@@ -65,8 +67,9 @@ The staircase marks each rule reader's reach.}
 \label{fig:accuracy}
 \end{figure}
 
-Both designs give 100.0\% ensemble accuracy through depth $K$, with
-individual networks averaging at least 99.9\% (Figure~\ref{fig:accuracy}).
+In both designs, every ensemble classifies every derivable attribute of
+depth at most $K$ correctly, and individual networks average at least
+99.9\% there (Figure~\ref{fig:accuracy}).
 Readers trained on shallow instances always predict ``not derivable''
 beyond reach, scoring 0.0\% above depth $K$ and 100\% on non-derivable
 attributes.
@@ -74,11 +77,13 @@ attributes.
 With mixed training, accuracy falls with depth, reaching 48.9\% at
 depth 8 for $K = 7$. The reader also makes errors on non-derivable
 attributes, where accuracy ranges from 65.0\% for $K = 1$ to 99.8\% for
-$K = 7$. Theorem~\ref{thm:local} explains why some errors are inevitable.
-A $K$-round reader must sometimes give the same answer at depth
-$K + 1$ as for a non-derivable attribute. Training affects which way it errs.
+$K = 7$. Theorem~\ref{thm:local} does not by itself predict errors on this test
+set. It shows that no $K$-round reader is correct on every input, because
+some attribute of depth $K + 1$ looks to it like a non-derivable one. The
+errors we observe fit that picture, and training affects which way the
+reader errs.
 
-\subsection{Q2: little disagreement beyond the depth limit}
+\subsection{Q2: warnings come from hedging, not from disagreement}
 
 \begin{figure}[t]
 \centering
@@ -95,79 +100,79 @@ per network. $K = 8$ reaches every test depth and is omitted.}
 \input{tables/ensemble_mixed}
 \caption{Rule-reader ensembles trained on all depths (five members,
 1{,}800 test instances). ``One step past reach'' averages over attributes
-at depth $K + 1$. AUROC measures how well each score identifies
-attributes at depth $> K$.}
+at depth $K + 1$. AUROC measures how well total uncertainty and
+disagreement identify the ensemble's errors, and attributes at depth
+$> K$.}
 \label{tab:ensemble}
 \end{table}
 
-\paragraph{Shallow design.} For every attribute beyond reach, each
-member assigns a probability below $3 \times 10^{-4}$ to membership in
-the closure. Total uncertainty stays below $10^{-3}$ bits and
-disagreement below $2 \times 10^{-4}$ bits
-(Figure~\ref{fig:uncertainty}, right). The ensemble is confidently wrong
-every time. Total uncertainty is worse than chance at flagging these
-errors (AUROC 0.20 to 0.26). Calibration error falls from 0.31 at
-$K = 1$ to 0.009 at $K = 7$ only because fewer attributes lie beyond
-reach. For $K = 3$, 21\% of attributes assigned a probability near 0
-are in fact derivable.
+\paragraph{Shallow design.} The ensemble's errors are exactly the
+attributes beyond reach, and it is confidently wrong on every one.
+Checked attribute by attribute, each member assigns a probability below
+$3 \times 10^{-4}$ to membership in the closure, total uncertainty stays
+below $10^{-3}$ bits and disagreement below $2 \times 10^{-4}$ bits
+(means in Figure~\ref{fig:uncertainty}, right). Total uncertainty is
+worse than chance at flagging these errors (AUROC 0.20 to 0.26).
+Calibration error equals the share of scored attributes beyond reach,
+0.31 at $K = 1$ and 0.009 at $K = 7$, so it falls only as that share
+does. For $K = 3$, 21\% of the attributes in the lowest probability bin
+(below 0.1) are in fact derivable.
 
-\paragraph{Mixed design.} One step beyond reach, total uncertainty
-ranges from 0.61 to 0.98 bits. It flags attributes beyond reach well
-(AUROC 0.78 at $K = 1$ to 0.99 at $K = 7$), and calibration error is
-at most 0.0051. Most of that uncertainty is already present in each
-network's prediction (Figure~\ref{fig:uncertainty},
-Table~\ref{tab:ensemble}). One step beyond reach, mean disagreement
-peaks at roughly 0.09 bits. Total uncertainty is about 8 times as large
-at $K = 7$ and nearly 6{,}000 times as large at $K = 1$. Disagreement
-still ranks attributes well (AUROC 0.74 to 0.99) because even these
-small values stand out against the disagreement within reach (at most
-0.0031 bits).
+\paragraph{Mixed design.} Here errors and depth come apart: the $K = 1$
+ensemble is right on 94.8\% of attributes one step beyond reach and wrong
+on 35\% of non-derivable ones. Total uncertainty flags the ensemble's
+errors with AUROC 0.79 at $K = 1$ to 0.99 at $K = 7$, and attributes
+beyond reach with 0.78 to 0.99 (Table~\ref{tab:ensemble}); calibration
+error is at most 0.0051. One step beyond reach it is 0.61 to 0.98 bits,
+and most of it is already present in each network's own prediction
+(Figure~\ref{fig:uncertainty}): mean disagreement there is 0.00017 bits
+at $K = 1$ and 0.092 at $K = 7$, nearly 6{,}000 and about 8 times
+smaller than the total. Disagreement ranks errors almost as well (AUROC
+0.71 to 0.99) despite being tiny: on derivable attributes within reach
+it is at least 40 times smaller still.
 
 \paragraph{Why the networks agree.} Fix the dependencies. By
 Lemma~\ref{lem:local}, a $K$-round reader gives the same prediction for
 $A$ whenever starting sets agree on $N_K(A)$. Among such examples,
 the probability that minimizes cross-entropy is the training frequency
-of $A \in \cl(X)$. Every seed thus has the same target for a given
-pattern on $N_K(A)$. With shallow training that frequency is 0 whenever
-$K$ rounds fail to derive the attribute. This could explain the
-confident errors we see and fits the ``epistemic collapse'' that
-\citet{vieira2026} report on graph benchmarks. We have not proved that
-training reaches this optimum.
+of $A \in \cl(X)$, the same target for every seed. With shallow training
+that frequency is 0 whenever $K$ rounds fail to derive the attribute.
+This is a heuristic, not a proof: a network shares its weights across
+all such groups, and we have not shown that training reaches this
+optimum. It would explain the confident errors and fits the collapse
+reported by \citet{vieira2026}.
 
 \subsection{Q3: how the representation changes the depth limit}
 
-\paragraph{Every depth in one round.} For both table readers with max
-aggregation, all five members score 100.0\% at every depth and on
-non-derivable attributes. This holds even after training only through depth 1
-(Figure~\ref{fig:accuracy}, bottom row). Predicted probabilities are
-close to 0 or 1 (at least 0.9999 for derivable attributes), with
-calibration error below $10^{-4}$. Depending on depth, the tables
-average 24 to 34 rows per test instance, with a maximum of 87 rows
-for 20 dependencies.
+\paragraph{Every depth in one round.} Both max table reader ensembles
+score 100.0\% at every depth and on non-derivable attributes, even after
+training only through depth 1 (Figure~\ref{fig:accuracy}, bottom row);
+so does each of their five members on its own. Their mean predicted probability for derivable attributes exceeds 0.9998
+at every depth, with calibration error below $10^{-4}$. Depending on depth, the tables
+average 24 to 34 rows per test instance, with a maximum of 87.
 
 \begin{table}[t]
 \centering
 \small
 \input{tables/start_sizes}
 \caption{Accuracy (\%) as starting sets grow, holding the test
-dependencies fixed. Training used sizes 1 and 2. ``Derivable'' is the
-fraction of scored attributes in the closure. The rule reader
-($K = 8$) trained on all depths. Table readers trained on all depths
-(``all'') or through depth 1 (``d1''). Parentheses give the lowest
+dependencies fixed (1{,}800 instances per size). Training used sizes 1
+and 2. ``Derivable'' is the
+fraction of scored attributes in the closure. The rule reader ($K = 8$) and the ``all'' table readers trained on all
+depths, the ``d1'' readers through depth 1. Parentheses give the lowest
 individual accuracy when it falls below the ensemble's.}
 \label{tab:starts}
 \end{table}
 
-\paragraph{Larger starting sets.} We keep the dependencies fixed and
-increase the starting set to as many as eight attributes. Without
-retraining, both max readers maintain 100.0\% accuracy
+\paragraph{Larger starting sets.} We keep each test instance's
+dependencies and draw a new random starting set of each size from 1 to
+8. Without retraining, both max readers maintain 100.0\% accuracy
 (Table~\ref{tab:starts}). The sum reader trained through depth 1 drops to
-84.9\% at size 6. Across sizes, its lowest individual score is 80.2\%.
-A sum counts how many starting attributes a row lacks. During
-training, the only possible counts were 0, 1 and 2. For closure we
-only need to know whether \emph{any} are missing, which a maximum
-captures directly. Similar differences arise in learned graph algorithms
-\citep{velickovic2020,xu2021}.
+84.9\% at size 6. A plausible reason, which we did not test: a sum can
+grow with the number of starting attributes a row lacks, and training
+showed only 0, 1 or 2 of them, whereas closure only needs to know whether
+\emph{any} is missing, which a maximum captures directly
+\citep[cf.][]{velickovic2020,xu2021}.
 
 \begin{table}[t]
 \centering
@@ -185,22 +190,26 @@ four to six for left sides of 3--4.}
 
 \paragraph{Other dependency sets.} Across all eleven test sets
 (Table~\ref{tab:shifts}), both max table readers score 100.0\%.
-This includes schemas with 20 attributes and those with three or four
-attributes per left side. In the latter case, tables average 255 rows. Both sum
-readers drop to 80.2\% on 20 attributes.
+This includes 20 attributes and left sides of three or four attributes,
+where tables average 255 rows. Both sum readers drop to 80.2\% on 20
+attributes.
 
-The rule reader with $K = 8$ shows the effect of limited depth
-(Theorem~\ref{thm:local}) on the chain (88.1\%) and ring (53.3\%), both
-of which reach depth 15. It also struggles on
-left sides of three or four attributes (53.3\%). Depth alone cannot
-explain this result. A likely cause is that the reader sums the states on
-each left side and never saw sums over that many attributes in training.
+The rule reader with $K = 8$ is limited by depth on the chain (88.1\%)
+and ring (53.3\%), which reach depth 15: on both it is right on every
+attribute of depth at most 8 and on every non-derivable one, and wrong on
+every deeper one. It also struggles on left sides of three or four
+attributes (53.3\%), where no attribute is deeper than 8. All of its
+errors there are false positives, and larger starting sets alone do not
+cause them (Table~\ref{tab:starts}; left sides of 1--4 with ordinary
+starting sets also cost accuracy). A likely cause is that the reader
+sums the states on each left side and never saw sums over that many
+attributes in training.
 
 \paragraph{The looped rule reader.} Despite training only to depth 3,
 this reader scores 100.0\% on every test set with one or two attributes
-per left side, including the chain and ring (depth 15), 40 dependencies
-(depth 10) and 20 attributes (depth 11). Repeating the same round lets
-it follow longer chains, as in earlier work on recurrent networks
-\citep{schwarzschild2021}. It still sums over the left side and makes
-errors on wider inputs (52.3\% on left sides of 3--4, 93.7\% on 1--4).
-With one network from one seed, this is a pilot result.
+per left side, including the chain and ring (depth 15). Repeating the
+same round lets it follow longer chains, as in earlier work on recurrent
+networks \citep{schwarzschild2021}; it always stopped because its
+predictions had stabilized, after at most 16 rounds, never at the cap. It
+still sums over the left side and makes errors on wider ones
+(Table~\ref{tab:shifts}).

@@ -1,15 +1,15 @@
-\begin{tabular}{rcccccc}
+\begin{tabular}{rcccccccc}
 \toprule
-$K$ & \multicolumn{2}{c}{Accuracy (\%)} & \multicolumn{2}{c}{One step past reach (bits)} & \multicolumn{2}{c}{AUROC for beyond reach} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
- & not derivable & depth $K{+}1$ & total & disagreement & total & disagreement \\
+ & \multicolumn{2}{c}{Accuracy (\%)} & \multicolumn{2}{c}{One step past reach (bits)} & \multicolumn{2}{c}{AUROC, errors} & \multicolumn{2}{c}{AUROC, beyond reach} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+$K$ & not deriv. & depth $K{+}1$ & total & disagr. & total & disagr. & total & disagr. \\
 \midrule
-1 & 65.0 & 94.8 & 0.98 & 0.000 & 0.782 & 0.736 \\
-2 & 82.9 & 88.0 & 0.92 & 0.001 & 0.863 & 0.853 \\
-3 & 90.6 & 84.2 & 0.84 & 0.006 & 0.906 & 0.902 \\
-4 & 95.5 & 81.4 & 0.71 & 0.012 & 0.939 & 0.932 \\
-5 & 97.7 & 83.2 & 0.61 & 0.031 & 0.959 & 0.951 \\
-6 & 98.9 & 78.2 & 0.63 & 0.070 & 0.978 & 0.974 \\
-7 & 99.8 & 48.9 & 0.71 & 0.092 & 0.990 & 0.988 \\
+1 & 65.0 & 94.8 & 0.98 & 0.00017 & 0.79 & 0.71 & 0.78 & 0.74 \\
+2 & 82.9 & 88.0 & 0.92 & 0.0011 & 0.87 & 0.83 & 0.86 & 0.85 \\
+3 & 90.6 & 84.2 & 0.84 & 0.0063 & 0.92 & 0.88 & 0.91 & 0.90 \\
+4 & 95.5 & 81.4 & 0.71 & 0.012 & 0.95 & 0.93 & 0.94 & 0.93 \\
+5 & 97.7 & 83.2 & 0.61 & 0.031 & 0.97 & 0.96 & 0.96 & 0.95 \\
+6 & 98.9 & 78.2 & 0.63 & 0.070 & 0.98 & 0.98 & 0.98 & 0.97 \\
+7 & 99.8 & 48.9 & 0.71 & 0.092 & 0.99 & 0.99 & 0.99 & 0.99 \\
 \bottomrule
 \end{tabular}

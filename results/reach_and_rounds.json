@@ -1,0 +1,323 @@
+{
+ "dependency_sets": {
+  "training_dependency_sets": 14400,
+  "val": {
+   "instances": 1800,
+   "dependency_set_seen_in_training": 0
+  },
+  "test": {
+   "instances": 1800,
+   "dependency_set_seen_in_training": 0
+  }
+ },
+ "rule_reader": {
+  "rounds": 8,
+  "by_depth": {
+   "chain": {
+    "not derivable": {
+     "attributes": 3600,
+     "right": 3600
+    },
+    "1": {
+     "attributes": 500,
+     "right": 500
+    },
+    "2": {
+     "attributes": 468,
+     "right": 468
+    },
+    "3": {
+     "attributes": 427,
+     "right": 427
+    },
+    "4": {
+     "attributes": 383,
+     "right": 383
+    },
+    "5": {
+     "attributes": 352,
+     "right": 352
+    },
+    "6": {
+     "attributes": 331,
+     "right": 331
+    },
+    "7": {
+     "attributes": 292,
+     "right": 292
+    },
+    "8": {
+     "attributes": 257,
+     "right": 257
+    },
+    "9": {
+     "attributes": 227,
+     "right": 0
+    },
+    "10": {
+     "attributes": 185,
+     "right": 0
+    },
+    "11": {
+     "attributes": 156,
+     "right": 0
+    },
+    "12": {
+     "attributes": 126,
+     "right": 0
+    },
+    "13": {
+     "attributes": 102,
+     "right": 0
+    },
+    "14": {
+     "attributes": 60,
+     "right": 0
+    },
+    "15": {
+     "attributes": 34,
+     "right": 0
+    }
+   },
+   "cycle": {
+    "1": {
+     "attributes": 500,
+     "right": 500
+    },
+    "2": {
+     "attributes": 500,
+     "right": 500
+    },
+    "3": {
+     "attributes": 500,
+     "right": 500
+    },
+    "4": {
+     "attributes": 500,
+     "right": 500
+    },
+    "5": {
+     "attributes": 500,
+     "right": 500
+    },
+    "6": {
+     "attributes": 500,
+     "right": 500
+    },
+    "7": {
+     "attributes": 500,
+     "right": 500
+    },
+    "8": {
+     "attributes": 500,
+     "right": 500
+    },
+    "9": {
+     "attributes": 500,
+     "right": 0
+    },
+    "10": {
+     "attributes": 500,
+     "right": 0
+    },
+    "11": {
+     "attributes": 500,
+     "right": 0
+    },
+    "12": {
+     "attributes": 500,
+     "right": 0
+    },
+    "13": {
+     "attributes": 500,
+     "right": 0
+    },
+    "14": {
+     "attributes": 500,
+     "right": 0
+    },
+    "15": {
+     "attributes": 500,
+     "right": 0
+    }
+   },
+   "left sides 1-4": {
+    "not derivable": {
+     "attributes": 6251,
+     "right": 5838
+    },
+    "1": {
+     "attributes": 628,
+     "right": 628
+    },
+    "2": {
+     "attributes": 195,
+     "right": 195
+    },
+    "3": {
+     "attributes": 69,
+     "right": 69
+    },
+    "4": {
+     "attributes": 34,
+     "right": 34
+    },
+    "5": {
+     "attributes": 11,
+     "right": 11
+    },
+    "6": {
+     "attributes": 4,
+     "right": 4
+    },
+    "7": {
+     "attributes": 3,
+     "right": 3
+    },
+    "8": {
+     "attributes": 1,
+     "right": 1
+    }
+   },
+   "left sides 3-4": {
+    "not derivable": {
+     "attributes": 4523,
+     "right": 2053
+    },
+    "1": {
+     "attributes": 559,
+     "right": 559
+    },
+    "2": {
+     "attributes": 140,
+     "right": 140
+    },
+    "3": {
+     "attributes": 38,
+     "right": 38
+    },
+    "4": {
+     "attributes": 17,
+     "right": 17
+    },
+    "5": {
+     "attributes": 5,
+     "right": 5
+    },
+    "6": {
+     "attributes": 3,
+     "right": 3
+    },
+    "7": {
+     "attributes": 2,
+     "right": 2
+    },
+    "8": {
+     "attributes": 1,
+     "right": 1
+    }
+   }
+  }
+ },
+ "looped": {
+  "shallow_K3_looped_seed0": {
+   "test": {
+    "rounds_per_batch": [
+     9,
+     9
+    ],
+    "most_rounds_single_instance": 9,
+    "instances_at_cap": 0,
+    "instances": 1800
+   },
+   "as trained": {
+    "rounds_per_batch": [
+     9
+    ],
+    "most_rounds_single_instance": 9,
+    "instances_at_cap": 0,
+    "instances": 500
+   },
+   "left sides 3-4": {
+    "rounds_per_batch": [
+     9
+    ],
+    "most_rounds_single_instance": 9,
+    "instances_at_cap": 0,
+    "instances": 500
+   },
+   "left sides 1-4": {
+    "rounds_per_batch": [
+     10
+    ],
+    "most_rounds_single_instance": 10,
+    "instances_at_cap": 0,
+    "instances": 500
+   },
+   "10 FDs": {
+    "rounds_per_batch": [
+     6
+    ],
+    "most_rounds_single_instance": 6,
+    "instances_at_cap": 0,
+    "instances": 500
+   },
+   "40 FDs": {
+    "rounds_per_batch": [
+     11
+    ],
+    "most_rounds_single_instance": 11,
+    "instances_at_cap": 0,
+    "instances": 500
+   },
+   "12 attributes": {
+    "rounds_per_batch": [
+     8
+    ],
+    "most_rounds_single_instance": 8,
+    "instances_at_cap": 0,
+    "instances": 500
+   },
+   "20 attributes": {
+    "rounds_per_batch": [
+     12
+    ],
+    "most_rounds_single_instance": 12,
+    "instances_at_cap": 0,
+    "instances": 500
+   },
+   "chain": {
+    "rounds_per_batch": [
+     16
+    ],
+    "most_rounds_single_instance": 16,
+    "instances_at_cap": 0,
+    "instances": 500
+   },
+   "cycle": {
+    "rounds_per_batch": [
+     16
+    ],
+    "most_rounds_single_instance": 16,
+    "instances_at_cap": 0,
+    "instances": 500
+   },
+   "key": {
+    "rounds_per_batch": [
+     4
+    ],
+    "most_rounds_single_instance": 4,
+    "instances_at_cap": 0,
+    "instances": 500
+   },
+   "merge": {
+    "rounds_per_batch": [
+     9
+    ],
+    "most_rounds_single_instance": 9,
+    "instances_at_cap": 0,
+    "instances": 500
+   }
+  }
+ }
+}

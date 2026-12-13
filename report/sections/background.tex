@@ -36,12 +36,9 @@ $\delta(B) = 1$ and $\delta(C) = 2$. The closed sets are $\emptyset$,
 $\{C\}$, $\{B, C\}$ and $\R$.
 \end{example}
 
-We can also read $Y \to A$ as the Horn clause
-$\bigwedge_{B \in Y} B \Rightarrow A$. Implication of dependencies then
-amounts to Horn-clause entailment \citep{fagin1982}. This problem is
-complete for polynomial time \citep{jones1976,dowling1984} and is
-therefore believed to be inherently sequential. Depth tells us how many
-rounds forward chaining takes for each attribute.
+Reading $Y \to A$ as the Horn clause
+$\bigwedge_{B \in Y} B \Rightarrow A$ turns implication of dependencies
+into Horn-clause entailment \citep{fagin1982}.
 
 \subsection{Armstrong relations}
 
@@ -56,9 +53,8 @@ cannot be written as an intersection of larger closed sets
 (Definition~\ref{def:rows}). The new row agrees with the reference row
 on that set and differs from every other row elsewhere \citep{beeri1984}.
 In Example~\ref{ex:chain}, the sets $\emptyset$, $\{C\}$ and $\{B, C\}$
-give a table over $(A, B, C)$ with rows $(0,0,0)$ (the reference),
-$(1,1,1)$, $(2,2,0)$ and $(3,0,0)$. The table satisfies $B \to C$
-and violates $C \to B$, which $\Sigma$ does not imply.
+give the rows $(1,1,1)$, $(2,2,0)$ and $(3,0,0)$ over $(A, B, C)$, beside
+the reference row $(0,0,0)$.
 
 We keep only the 0/1 pattern of agreement with the reference row.
 Each selected closed set $M$ gives one row with entry $\ind{B \in M}$
@@ -67,8 +63,8 @@ for attribute $B$.
 \subsection{Related work}
 
 \paragraph{Reasoning from models.} For Horn theories, one can decide entailment
-from the \emph{characteristic models} alone
-\citep{kautz1993,kautz1995,khardon1996}. \citet{khardon1999} connect
+from the \emph{characteristic models} alone, the models that are not
+intersections of other models \citep{kautz1993,kautz1995,khardon1996}. \citet{khardon1999} connect
 these models to Armstrong relations. Theorem~\ref{thm:table} gives the
 corresponding result for dependencies \citep{wild2017}.
 \citet{rudolph2007workshop,rudolph2007} builds the entries of a fixed
@@ -76,16 +72,15 @@ table into the weights of a network that computes its closure operator
 (Remark~\ref{rem:prior}).
 
 \paragraph{Learned reasoning and depth.} In a message-passing network
-\citep{gilmer2017}, information travels one edge per round. This limits
-how far information can travel before a prediction is made
-\citep{loukas2020}. Transformers of fixed
-depth and logarithmic precision compute only functions in
-$\mathsf{TC}^0$ \citep{merrill2023}. \citet{vompa2026} found that deep
+\citep{gilmer2017}, each round moves information one step along the
+graph, which limits how far it can travel before a prediction is made
+\citep{loukas2020}. Transformers of fixed depth and logarithmic precision
+compute only functions in $\mathsf{TC}^0$, a class of constant-depth
+circuits believed to be smaller than polynomial time \citep{merrill2023}. \citet{vompa2026} found that deep
 transformers reason over Horn clauses nearly as well without writing out
-intermediate steps as with them. Beyond the depths seen in training,
-however, they need those steps. \citet{mejri2026} constructs
-differentiable models whose iterates reach the exact fixed point of a
-Horn program.
+intermediate steps as with them, but need those steps beyond the depths
+seen in training. \citet{mejri2026} constructs differentiable models
+whose iterates reach the exact fixed point of a Horn program.
 % Vompa and Tammet, Mejri, and Vieira et al.: read at abstract level only.
 For graph algorithms, networks extrapolate better with max aggregation
 than with sum aggregation \citep{velickovic2020,xu2021}. Recurrent
@@ -96,7 +91,8 @@ times \citep{schwarzschild2021}.
 predictions of networks trained from different random starts
 \citep{lakshminarayanan2017}. These estimates degrade under dataset shift
 \citep{ovadia2019}. On graph benchmarks, ensemble members often converge
-to nearly identical predictions \citep{vieira2026}. Here we know the
+to nearly identical predictions, an ``epistemic collapse''
+\citep{vieira2026}. Here we know the
 depth limit in advance, so we can ask whether the members still agree
 beyond it.
 
@@ -106,8 +102,9 @@ Given $(\R, \Sigma, X)$, the model assigns each attribute $A$ a
 probability $p_\theta(A)$ that $A \in \cl(X)$. We train on exact chaining labels by minimizing
 cross-entropy, equivalent to maximum likelihood for Bernoulli outcomes.
 We supply the dependencies either as \emph{rules} or as a \emph{table}.
-The rule graph has one node per attribute and one per dependency, so
-one round of message passing can mimic one round of chaining. The table
+The rule graph has one node per attribute and one per dependency. One
+round of message passing goes from attributes to dependencies and on to
+the attributes they derive, so it can mimic one round of chaining. The table
 reader passes messages between attributes and rows of the Armstrong
 relation in one round.
 

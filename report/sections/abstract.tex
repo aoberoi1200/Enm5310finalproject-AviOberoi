@@ -1,19 +1,24 @@
 \begin{abstract}
-How many rounds of message passing does a network need to compute
-attribute closure? The answer depends on how we give it the functional
-dependencies. We measure an attribute's depth by the number of forward
-chaining rounds needed to derive it. We prove that every $K$-round rule
-reader gives the same prediction on some pair of inputs for which the
-correct answers differ. The target attribute has depth $K + 1$ in one
-case and is not derivable in the other. On a depth-balanced benchmark, ensembles of
-rule readers with $K = 1, \dots, 8$ rounds are exact through depth $K$
-and make errors beyond it. Even then, the five members largely agree. They hedge when
-trained across depths and are confidently wrong when trained only on
-shallow instances. Given the same dependencies as an Armstrong relation,
-a network can compute closure in one round. With max aggregation, a
-table reader trained only through depth 1 is exact at every tested
-depth, on larger starting sets and across eleven test sets. Building
-the table, however, can take exponential space. We checked the table
+The closure of a set of database attributes is everything that set
+determines under given functional dependencies, rules saying that some
+attributes determine another. Forward chaining computes it, and an
+attribute's depth is the round in which it is derived. How many rounds of
+message passing does a network need to do the same? The answer depends on
+how we give it the dependencies. A \emph{rule reader} passes messages
+along the dependencies. We prove that every $K$-round rule reader gives
+the same prediction on some pair of inputs whose correct answers differ:
+the target attribute has depth $K + 1$ in one and is not derivable in the
+other. On a benchmark balanced by depth, five-member ensembles of rule
+readers with $K = 1, \dots, 8$ rounds classify every derivable attribute
+of depth at most $K$ correctly, and for $K < 8$ make errors beyond it.
+Even then the members largely agree: they hedge when trained across
+depths and are confidently wrong when trained only on shallow instances.
+An Armstrong relation is a table that satisfies exactly the implied
+dependencies. Given it in place of the rules, a network can compute
+closure in one round. With max aggregation, a \emph{table reader} trained
+only on instances of depth at most 1 is exact at every tested depth, on
+larger starting sets and across eleven test sets. Building the table,
+however, can take exponential space. We checked the table
 characterization of closure (a classical result), the one-round
 computation and the depth limit in Lean.
 \end{abstract}
