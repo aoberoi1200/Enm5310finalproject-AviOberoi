@@ -87,6 +87,7 @@ python scripts/analyze_table.py      # score the table reader on the test proble
 python scripts/plot_readers.py       # Figure 4: reading rules against reading a table
 python scripts/check_start_sizes.py  # ask about starting sets larger than any seen in training
 python scripts/check_shifts.py       # test on dependency sets unlike the training data
+python scripts/check_shallow_confidence.py  # per-attribute confidence of shallow-trained readers beyond reach
 python scripts/make_report_figures.py  # rebuild the report's figures and tables from results/
 python -m pytest                     # run the tests
 ```
@@ -128,6 +129,7 @@ The files in `results/` are committed, so `make_report_figures.py` rebuilds ever
 | `scripts/analyze_table.py` | Scores the table-reader ensembles; writes `results/table_test.json` |
 | `scripts/plot_readers.py` | Draws the rule readers and the table reader side by side |
 | `scripts/check_start_sizes.py` | Re-asks the test problems with starting sets of 1 to 8 attributes; writes `results/start_sizes_test.json` |
+| `scripts/check_shallow_confidence.py` | For each shallow-trained rule reader, the largest probability, total uncertainty and disagreement on any single attribute beyond its reach; writes `results/shallow_beyond_reach.json` |
 | `scripts/make_report_figures.py` | Draws the report's figures (accuracy and uncertainty by depth, plus a depth histogram and a calibration plot not used in the 10-page report) and writes its three tables from `results/`, into `report/figures/` and `report/tables/` |
 | `scripts/check_shifts.py` | Tests every trained network on shifted dependency sets (longer left sides, more or fewer FDs or attributes, chains, cycles); writes `results/shifts.json` |
 | `scripts/show_examples.py` | Prints small instances for checking closures by hand |

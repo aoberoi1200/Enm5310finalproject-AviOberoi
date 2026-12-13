@@ -4,7 +4,7 @@ The statements of Sections~\ref{sec:background} and~\ref{sec:theory} were formal
 with Mathlib \citep{mathlib2020} and checked by
 the Lean kernel (Lean v4.37.0-rc2, 8 December 2026). The file
 \texttt{formal/FDClosure.lean} in the repository compiles with no errors,
-no warnings and no use of \texttt{sorry}; Lean reports that each theorem
+no warnings and no use of \texttt{sorry}. Lean reports that each theorem
 depends only on its three standard axioms.
 
 \begin{center}
@@ -23,17 +23,17 @@ Theorem~\ref{thm:local} & \texttt{depth\_limit\_exact} \\
 \end{tabular}
 \end{center}
 
-Three points where the formal text is phrased differently from the prose.
-In Lean the closure is defined by derivations (an attribute is derivable if
-it is in $X$ or is the right side of a dependency whose left side is
-derivable), and \texttt{cl\_eq\_iUnion\_rounds} proves that this equals the
-union of the rounds $\T^{k}(X)$ used here. Theorem~\ref{thm:local} is
-checked for the chain on the natural numbers $0 \to 1 \to \cdots \to K+1$.
-And the read-out $\rho$ is omitted, since equal states give equal outputs
-under any read-out.
+The Lean statements differ from the presentation here in three ways.
+First, Lean defines closure by derivations. An attribute is derivable
+if it belongs to $X$ or follows from a dependency whose left side is
+derivable. The proof \texttt{cl\_eq\_iUnion\_rounds} identifies this
+closure with the union of the rounds $\T^{k}(X)$. Second, the proof of
+Theorem~\ref{thm:local} uses the chain $0 \to 1 \to \cdots \to K+1$
+on the natural numbers. Finally, Lean omits the readout $\rho$ because
+equal states give equal outputs under any readout.
 
-\paragraph{Prior formalizations.} Functional dependencies have been
-formalized before: Armstrong's 1974 paper in the Mizar library
+\paragraph{Prior formalizations.} Prior work includes
+Armstrong's 1974 paper in Mizar
 \citep{armstrong2002mizar}, the soundness and completeness of Armstrong's
 axioms in Coq \citep{benzaken2014}, and basic properties of the closure
 operator in Lean \citep{thapa2026}. To our knowledge,

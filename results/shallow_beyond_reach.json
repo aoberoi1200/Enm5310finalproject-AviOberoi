@@ -1,0 +1,69 @@
+{
+ "split": "test",
+ "problems": 1800,
+ "rounds": {
+  "1": {
+   "copies": 5,
+   "attributes_beyond_reach": 8098,
+   "max_member_probability": 2.771158324321732e-05,
+   "mean_probability": 2.023726119659841e-05,
+   "max_total_bits": 0.0003955243737436831,
+   "max_disagreement_bits": 4.6996865421533585e-07,
+   "ensemble_correct": 0
+  },
+  "2": {
+   "copies": 5,
+   "attributes_beyond_reach": 5914,
+   "max_member_probability": 1.2843730473832693e-05,
+   "mean_probability": 8.189719665097073e-06,
+   "max_total_bits": 0.00016651622718200088,
+   "max_disagreement_bits": 6.776244845241308e-07,
+   "ensemble_correct": 0
+  },
+  "3": {
+   "copies": 5,
+   "attributes_beyond_reach": 4129,
+   "max_member_probability": 1.5505433111684397e-05,
+   "mean_probability": 2.991174596900237e-06,
+   "max_total_bits": 0.0001049162310664542,
+   "max_disagreement_bits": 2.5699337129481137e-06,
+   "ensemble_correct": 0
+  },
+  "4": {
+   "copies": 5,
+   "attributes_beyond_reach": 2665,
+   "max_member_probability": 3.6061489936400903e-06,
+   "mean_probability": 1.5531726376138977e-06,
+   "max_total_bits": 3.871400622301735e-05,
+   "max_disagreement_bits": 2.57477950071916e-07,
+   "ensemble_correct": 0
+  },
+  "5": {
+   "copies": 5,
+   "attributes_beyond_reach": 1568,
+   "max_member_probability": 1.4839266668786877e-06,
+   "mean_probability": 8.767735835135682e-07,
+   "max_total_bits": 2.0575062080752105e-05,
+   "max_disagreement_bits": 1.2933560356032103e-07,
+   "ensemble_correct": 0
+  },
+  "6": {
+   "copies": 5,
+   "attributes_beyond_reach": 757,
+   "max_member_probability": 0.00024821306578814983,
+   "mean_probability": 1.1773282722060685e-06,
+   "max_total_bits": 0.0007898870971985161,
+   "max_disagreement_bits": 0.00011105393059551716,
+   "ensemble_correct": 0
+  },
+  "7": {
+   "copies": 5,
+   "attributes_beyond_reach": 235,
+   "max_member_probability": 1.339675577582966e-06,
+   "mean_probability": 4.858394504481112e-07,
+   "max_total_bits": 1.2412510841386393e-05,
+   "max_disagreement_bits": 1.4738816389581189e-07,
+   "ensemble_correct": 0
+  }
+ }
+}

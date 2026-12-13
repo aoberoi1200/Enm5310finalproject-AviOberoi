@@ -1,42 +1,50 @@
 \section{Limitations and future work}\label{sec:limits}
 
-The table reader answers in one round because the depth was already paid
-for in building the Armstrong relation. We built tables by enumerating all
-$2^{|\R|}$ attribute sets, which limits the experiments to 20 attributes;
-our tables are small, but some dependency sets need exponentially large
-ones \citep{beeri1984}, so the cost moves rather than vanishes. All
-training data come from one random generator, and real schemas have
-structure we did not test. The rule readers' sum over left sides fails on
-wider left sides; a maximum or minimum there would probably fix this, as
-it did for the table reader, but we did not test it. Theorem~\ref{thm:local} covers message passing along
-the dependencies, not models that see the whole input, such as
-transformers \citep{merrill2023}, and our explanation of why ensemble
-members agree is not proved. Theorem~\ref{thm:table} and
-Corollary~\ref{cor:oneround} are known \citep{kautz1993,rudolph2007}; we
-add their machine-checked proofs and a trained, table-agnostic network.
+The one-round result assumes we already have the Armstrong relation.
+Building each table meant enumerating all $2^{|\R|}$ attribute sets,
+which limited our experiments to 20 attributes. Our tables were small,
+but some dependency sets require exponentially large tables \citep{beeri1984}.
 
-The natural next step is a network that builds its own table: it reads
-the rules once, writes a set of rows, and then answers every closure
-question about them in one round. Such a builder can be scored against a
-known optimum, since the meet-irreducible closed sets are the smallest
-family of rows that answers every question correctly, and the trade-off
-between rows written and rounds allowed is, to our knowledge, unexplored.
+All training instances came from one random generator. We have yet to
+test the models on real database schemas. Both rule readers struggled
+with wider left sides. The table results suggest that replacing the sum
+over each left side with a maximum or minimum might help, but we did
+not test this.
+
+Theorem~\ref{thm:local} applies only to messages passed along the
+dependencies. It leaves open what models with access to the full input,
+such as transformers, can do \citep{merrill2023}. Our explanation for
+the agreement among ensemble members is not proved.
+Theorem~\ref{thm:table} and Corollary~\ref{cor:oneround} are known
+\citep{kautz1993,rudolph2007}. We contribute machine-checked proofs and
+a trained network that can read new tables without changing its weights.
+
+A network that learned to build its own table could read the rules
+once and reuse the rows for many closure queries. For one-round
+queries, we could compare its output with a known optimum. The
+meet-irreducible closed sets form the smallest family of rows that
+answers every query correctly. To our knowledge, the trade-off between
+the number of rows and the number of rounds per query is unexplored.
 
 \section{Conclusion}\label{sec:conclusion}
 
-We asked whether a network's depth limit on functional dependencies
-belongs to the problem or to the way it is written down. Given the rules,
-a network with $K$ rounds of message passing is exact up to depth $K$ and
-fails beyond it, as a locality argument proves it must, and an ensemble of
-such networks does not reveal the failure through disagreement. Given the
-Armstrong relation of the same rules, one round suffices at every depth,
-and a network trained only on depth-1 problems learns the exact rule when
-it combines messages with a maximum. The limit belongs to the
-representation; both theoretical facts behind this are checked in Lean.
-The open question is whether a network can learn to build such a
-representation itself, and at what cost.
+Following the chain in the introduction takes one round per link.
+On our benchmark, ensembles of $K$-round rule readers were exact
+through depth $K$. Beyond that point, the members often
+agreed even when they were wrong.
 
-\paragraph{Use of AI tools.} AI tools were used to assist with code
-implementation, literature search, drafting, and formal verification of
-the proofs; the research question, experimental design, and direction of
-the project are the author's own.
+With an Armstrong relation, the length of the chain drops out of the
+calculation. We can check in parallel whether any row contains the
+starting set but omits the target attribute. Using max aggregation,
+even a reader trained only on depth-1 problems was exact at every
+depth we tested. We verified both the depth limit
+for rules and the one-round table computation in Lean.
+
+The depth limit depends on the representation. Can a network learn
+to build the table itself, and at what cost?
+
+\paragraph{Use of AI tools.} I used AI tools for coding, literature
+searches, drafting and formal verification of the proofs; the research
+question, experimental design and direction of the project are my own.
+
+\clearpage
