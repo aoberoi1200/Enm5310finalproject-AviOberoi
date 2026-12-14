@@ -39,6 +39,21 @@
 \small Code and Lean proofs: \url{https://github.com/aoberoi1200/Enm5310finalproject-AviOberoi}}
 \date{}
 
+
+% Keep the proofs and their discussion together without changing the margins.
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{6pt}
+\renewcommand{\topfraction}{0.82}
+\renewcommand{\textfraction}{0.15}
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {-1.7ex \@plus -.4ex \@minus -.2ex}{-0.85em}%
+  {\normalfont\normalsize\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.3ex \@plus -.5ex \@minus -.2ex}{1.05ex \@plus .2ex}%
+  {\normalfont\large\bfseries}}
+\makeatother
 \begin{document}
 \maketitle
 

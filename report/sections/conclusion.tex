@@ -1,42 +1,43 @@
 \section{Limitations and future work}\label{sec:limits}
 
-The one-round result assumes we already have the Armstrong relation. We
-built each table by enumerating all $2^{|\R|}$ attribute sets, which
-limited our experiments to 20 attributes, and some dependency sets
-require exponentially large tables \citep{beeri1984}. All training
-instances came from one random generator, and we have not tested real
-database schemas. Both rule readers struggled with wider left sides; a
-maximum or minimum in place of their sum might help, but we did not test
-this. Theorem~\ref{thm:local} applies only to
-messages passed along the dependencies and leaves open what models with
-access to the full input, such as transformers, can do
-\citep{merrill2023}. Our explanations for the agreement among ensemble
-members and for the failures of sum aggregation are not proved.
-Theorem~\ref{thm:table} and Corollary~\ref{cor:oneround} are known
-\citep{kautz1993,rudolph2007}; we contribute machine-checked proofs and a
-trained network that reads new tables without changing its weights.
+The one-round result assumes we already have the table. We built it
+by enumerating all $2^{|\R|}$ subsets of attributes, which limited
+our experiments to 20 attributes. Some dependency sets require
+exponentially large tables \citep{beeri1984}. All training instances
+came from one generator, and we have yet to test real database schemas.
 
-A network that learned to build its own table could read the rules once
-and reuse the rows for many closure queries. Its output could be compared
-with a known optimum: the meet-irreducible closed sets are the smallest
-family of rows for which the test of Theorem~\ref{thm:table} is correct,
-since such rows must be closed sets and no meet-irreducible set is an
-intersection of other closed sets.
-The trade-off between rows and rounds per query is, to our knowledge,
-unexplored.
+Theorem~\ref{thm:local} applies only to message passing along rules.
+It leaves open what models with access to the full input, such as
+transformers, can do \citep{merrill2023}. Our explanations for
+ensemble agreement and the failures of sum aggregation remain
+hypotheses. To test the latter, we could vary the width of the rules
+at a fixed starting-set size and compare a sum, a maximum and a minimum
+over each left side.
+
+Could a network learn to build a table once and reuse it for many
+queries? For the test in Theorem~\ref{thm:table}, the meet-irreducible
+closed sets form the smallest possible family of rows. Every row must
+be closed, and every closed set must be the intersection of the rows
+containing it. Each meet-irreducible set must therefore appear as a
+row. To our knowledge, the trade-off between rows and rounds per
+query remains unexplored.
 
 \section{Conclusion}\label{sec:conclusion}
 
-Following the chain in the introduction takes one round per link. On our
-benchmark, ensembles of $K$-round rule readers made no errors on
-derivable attributes through depth $K$; beyond it, the members often
-agreed even when they were wrong. With an Armstrong relation, the length
-of the chain drops out of the number of rounds: we can check in parallel
-whether any row contains the starting set but omits the target attribute.
-A max-aggregation reader trained only on instances of depth at most 1
-was exact at every depth we tested. Both results are checked in Lean. The
-depth limit depends on the representation. Can a network learn to build
-that table, and at what cost?
+In the opening example, information about $A$ needs two rounds to
+reach $C$. On longer chains, each additional link costs the rule
+reader another round. In our experiments, every $K$-round ensemble
+recognized all derivable attributes through depth $K$. Beyond that
+point the members often agreed even when they were wrong.
+
+With the table in hand, the reader can check every row in parallel.
+One round suffices regardless of the chain length. The Lean proofs
+establish the rule reader's depth limit, the classical characterization
+of closure from a table and the one-round construction
+\citep{kautz1993,rudolph2007}. On previously unseen tables, a
+max-aggregation reader trained only through depth 1 made no errors at
+any tested depth.
+The remaining challenge is the cost of building those tables.
 
 \paragraph{Use of AI tools.} I used AI tools for coding, literature
 searches, drafting and formal verification of the proofs; the research

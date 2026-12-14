@@ -2,13 +2,14 @@
 
 \subsection{Functional dependencies and their closure}
 
-Let $\R$ be a finite set of attributes and $\pow$ the set of its
-subsets. A \emph{functional dependency} $Y \to A$, with $Y \in \pow$ and
-$A \in \R$, says that any two rows that agree on $Y$ must also agree
-on $A$. Armstrong's axioms derive exactly the dependencies implied by
-a set $\Sigma$ \citep{armstrong1974}. To decide whether $\Sigma$ implies
-$X \to A$, we compute the \emph{closure} of $X$ by forward chaining,
-which takes linear time \citep{beeri1979}.
+Let $\R$ be a finite set of attributes and $\pow$ the collection of its
+subsets. A \emph{functional dependency} $Y \to A$, where $Y \in \pow$
+and $A \in \R$, means that any two rows that agree on every attribute
+in $Y$ must agree on $A$. Given a set $\Sigma$ of dependencies,
+Armstrong's axioms derive exactly the dependencies that $\Sigma$
+implies \citep{armstrong1974}. To test whether $\Sigma$ implies
+$X \to A$, we can compute the \emph{closure} of $X$ in linear time
+by forward chaining \citep{beeri1979} and check whether it contains $A$.
 
 \begin{definition}[Chaining, closure, depth]\label{def:closure}
 One round of chaining is the map $\T : \pow \to \pow$,
@@ -24,10 +25,10 @@ implies $A \in S$ for every $(Y \to A) \in \Sigma$. The closed sets form
 the collection $\Lat$.
 \end{definition}
 
-Two facts are used repeatedly: (F1) $X \subseteq \cl(X)$, since
-$\T^{0}(X) = X$; and (F2) $\cl(X)$ is closed, since the sets
-$\T^{k}(X)$ grow inside the finite set $\R$ and so stop changing at some
-$k$, where $\cl(X) = \T^{k}(X) = \T^{k+1}(X) = \T(\cl(X))$.
+We will use two facts about closure. First, (F1) $X \subseteq \cl(X)$
+because $\T^0(X)=X$. Second, (F2) $\cl(X)$ is closed. The sets
+$\T^k(X)$ can only grow, and $\R$ is finite. At some round $k$ they
+stop changing, so $\cl(X)=\T^k(X)=\T^{k+1}(X)=\T(\cl(X))$.
 
 \begin{example}\label{ex:chain}
 For $\R = \{A, B, C\}$, $\Sigma = \{A \to B,\; B \to C\}$ and $X = \{A\}$,
@@ -48,48 +49,49 @@ has one \citep{armstrong1974}. Such a table gives database designers
 a sample of the data a schema allows \citep{mannila1986}, though it can
 require exponentially more space than $\Sigma$ \citep{beeri1984}.
 
-Start with a reference row and add one row for each closed set that
-cannot be written as an intersection of larger closed sets
-(Definition~\ref{def:rows}). The new row agrees with the reference row
-on that set and differs from every other row elsewhere \citep{beeri1984}.
-In Example~\ref{ex:chain}, the sets $\emptyset$, $\{C\}$ and $\{B, C\}$
-give the rows $(1,1,1)$, $(2,2,0)$ and $(3,0,0)$ over $(A, B, C)$, beside
-the reference row $(0,0,0)$.
+To build the table, we start with a reference row. For each closed set
+that cannot be written as an intersection of larger closed sets
+(Definition~\ref{def:rows}), we add a row that agrees with the reference
+row on that set and has fresh values everywhere else \citep{beeri1984}.
+For example, take $(0,0,0)$ as the reference row in
+Example~\ref{ex:chain}. The sets $\emptyset$, $\{C\}$ and $\{B,C\}$
+give the rows $(1,1,1)$, $(2,2,0)$ and $(3,0,0)$, respectively.
 
-We keep only the 0/1 pattern of agreement with the reference row.
-Each selected closed set $M$ gives one row with entry $\ind{B \in M}$
-for attribute $B$.
+The network only needs to know where each row agrees with the reference
+row. We drop the reference row and encode each remaining row $M$ by
+the bits $\ind{B \in M}$ for $B \in \R$. In the example, $(2,2,0)$
+becomes $(0,0,1)$ because only $C$ agrees.
 
 \subsection{Related work}
 
-\paragraph{Reasoning from models.} For Horn theories, one can decide entailment
-from the \emph{characteristic models} alone, the models that are not
-intersections of other models \citep{kautz1993,kautz1995,khardon1996}. \citet{khardon1999} connect
-these models to Armstrong relations. Theorem~\ref{thm:table} gives the
+\paragraph{Reasoning from models.} A model of a Horn theory is
+\emph{characteristic} if it cannot be written as an intersection of
+other models. These models alone suffice to decide entailment
+\citep{kautz1993,kautz1995,khardon1996}. \citet{khardon1999} relate
+them to Armstrong relations. Theorem~\ref{thm:table} gives the
 corresponding result for dependencies \citep{wild2017}.
-\citet{rudolph2007workshop,rudolph2007} builds the entries of a fixed
-table into the weights of a network that computes its closure operator
+\citet{rudolph2007workshop,rudolph2007} encodes a fixed table in
+the weights of a network that computes its closure operator
 (Remark~\ref{rem:prior}).
 
 \paragraph{Learned reasoning and depth.} In a message-passing network
-\citep{gilmer2017}, each round moves information one step along the
-graph, which limits how far it can travel before a prediction is made
-\citep{loukas2020}. Transformers of fixed depth and logarithmic precision
+\citep{gilmer2017}, the number of rounds limits how far information
+can travel before the network makes a prediction \citep{loukas2020}. Transformers of fixed depth and logarithmic precision
 compute only functions in $\mathsf{TC}^0$, a class of constant-depth
-circuits believed to be smaller than polynomial time \citep{merrill2023}. \citet{vompa2026} found that deep
+threshold circuits believed to be less powerful than $\mathsf{P}$ \citep{merrill2023}. \citet{vompa2026} found that deep
 transformers reason over Horn clauses nearly as well without writing out
 intermediate steps as with them, but need those steps beyond the depths
 seen in training. \citet{mejri2026} constructs differentiable models
 whose iterates reach the exact fixed point of a Horn program.
 % Vompa and Tammet, Mejri, and Vieira et al.: read at abstract level only.
-For graph algorithms, networks extrapolate better with max aggregation
-than with sum aggregation \citep{velickovic2020,xu2021}. Recurrent
+In experiments on graph algorithms, networks with max aggregation
+have extrapolated better than those with sum aggregation \citep{velickovic2020,xu2021}. Recurrent
 networks can solve larger instances by repeating the same block more
 times \citep{schwarzschild2021}.
 
 \paragraph{Uncertainty.} A deep ensemble estimates uncertainty from the
 predictions of networks trained from different random starts
-\citep{lakshminarayanan2017}. These estimates degrade under dataset shift
+\citep{lakshminarayanan2017}. Their reliability can decline under dataset shift
 \citep{ovadia2019}. On graph benchmarks, ensemble members often converge
 to nearly identical predictions, an ``epistemic collapse''
 \citep{vieira2026}. Here we know the
@@ -98,19 +100,19 @@ beyond it.
 
 \subsection{Problem statement}\label{sec:problem}
 
-Given $(\R, \Sigma, X)$, the model assigns each attribute $A$ a
-probability $p_\theta(A)$ that $A \in \cl(X)$. We train on exact chaining labels by minimizing
-cross-entropy, equivalent to maximum likelihood for Bernoulli outcomes.
-We supply the dependencies either as \emph{rules} or as a \emph{table}.
-The rule graph has one node per attribute and one per dependency. One
-round of message passing goes from attributes to dependencies and on to
-the attributes they derive, so it can mimic one round of chaining. The table
-reader passes messages between attributes and rows of the Armstrong
-relation in one round.
+Given $(\R,\Sigma,X)$, the network predicts a probability $p_\theta(A)$
+of membership in $\cl(X)$ for each attribute $A$. We obtain the labels
+by forward chaining. Minimizing binary cross-entropy on these labels is
+equivalent to maximizing the Bernoulli likelihood.
 
-We ask three questions.\nopagebreak
+We count a full exchange of messages as one round. In the rule graph,
+attributes send their states to dependencies, which send messages to
+the attributes they derive. One such round can implement a step of
+forward chaining. In the table reader, messages travel from attributes
+to rows and back to attributes. We ask three questions.\nopagebreak
+
 \begin{enumerate}[label=(Q\arabic*),itemsep=0pt]
-  \item At what depth does a network with $K$ rounds start making errors?
+  \item At what depth does a $K$-round rule reader first miss a derivable attribute?
   \item Does an ensemble of these networks give any warning when it errs?
   \item How does the depth limit change when we give the same dependencies
         as a table?

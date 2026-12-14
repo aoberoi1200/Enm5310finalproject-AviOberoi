@@ -1,11 +1,10 @@
 \section{Machine-checked proofs}\label{app:lean}
 
-The statements of Sections~\ref{sec:background} and~\ref{sec:theory} were formalized in Lean~4 \citep{demoura2021}
-with Mathlib \citep{mathlib2020} and checked by
-the Lean kernel (Lean v4.37.0-rc2, 8 December 2026). The file
-\texttt{formal/FDClosure.lean} in the repository compiles with no errors,
-no warnings and no use of \texttt{sorry}. Lean reports that each theorem
-depends only on its three standard axioms.
+We checked the results below in Lean~4 \citep{demoura2021} with Mathlib
+\citep{mathlib2020} on 8 December 2026 (Lean v4.37.0-rc2). The source
+file \texttt{formal/FDClosure.lean} compiles without errors, warnings
+or uses of \texttt{sorry}. The axiom checks report only standard Lean
+axioms.
 
 \begin{center}
 \begin{tabular}{ll}

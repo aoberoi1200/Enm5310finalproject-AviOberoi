@@ -1,70 +1,69 @@
 \section{Introduction}\label{sec:intro}
 
-Take a chain of functional dependencies. Starting from the first
-attribute, we can eventually derive the last. Starting from the empty
-set, we derive nothing. Yet if we stop passing messages one step too
-soon, the two cases look identical at the end of the chain.
+Suppose $A$ determines $B$ and $B$ determines $C$. Starting with $A$,
+we can derive $C$ in two steps. Starting with nothing, we cannot derive
+$C$ at all. Yet after one step, $C$ has received the same information
+in both cases. How could a network tell them apart?
 
 When a network makes a mistake, it can be hard to tell whether it
 failed to learn the procedure or lacked the information to carry it
-out. Attribute closure lets us separate the two.
-Forward chaining gives the exact closure \citep{beeri1979} and
-records when each attribute first appears. We call that round its
-\emph{depth}. Deciding membership in the closure is complete for
-polynomial time \citep{jones1976,dowling1984} and is therefore believed
-to be inherently sequential.
+out. Attribute closure lets us study the distinction. Forward chaining
+computes the closure exactly \citep{beeri1979} and records the first
+round in which each attribute appears. We call that round its
+\emph{depth}.
 
-Theorem~\ref{thm:local} makes this precise: for every rule reader with
-$K$ rounds of message passing there is such a chain, whose last attribute
-has depth $K + 1$, on which it gives the same answer in both cases.
+Deciding closure membership from rules is complete for polynomial
+time \citep{jones1976,dowling1984} and is believed to be inherently
+sequential. For networks that pass messages along the rules, we can
+pin down the limit directly. Extend the opening chain to $K+1$ links.
+After $K$ rounds, the last attribute still has the same state whether
+we started with the first attribute or with nothing
+(Theorem~\ref{thm:local}).
 
-What if we give the network the same dependencies in a table?
+What changes if we give the network the same dependencies in a table?
 An \emph{Armstrong relation} satisfies exactly the dependencies implied
-by the rules \citep{armstrong1974,beeri1984}. We encode each row as the
-set of attributes on which it agrees with a fixed reference row. An
-attribute then belongs to the closure of $X$ if and only if every row
-containing $X$ also contains it, and the rows can be checked in parallel
-(Theorem~\ref{thm:table}, see [\citealp{kautz1993}]). The cost is in building
-the table, which can be exponentially larger than the rules
-\citep{beeri1984}.
+by the rules \citep{armstrong1974,beeri1984}. We encode each row by the
+attributes on which it agrees with a reference row. Then $X$ determines
+$A$ exactly when no row contains all of $X$ but omits $A$
+(Theorem~\ref{thm:table}, see [\citealp{kautz1993}]). The rows can be
+checked in parallel, though the table can be exponentially larger than
+the rules \citep{beeri1984}.
 
-We train rule readers with $K = 1, \dots, 8$ rounds and a one-round
-table reader, each from five seeds. We balance the benchmark across
-instance depths 0 to 8. Alongside the held-out instances, we test larger
-starting sets and eleven families of dependency sets
-(Section~\ref{sec:results}).
+We trained rule readers with $K=1,\dots,8$ rounds and one-round table
+readers, using five seeds per configuration. We balanced the benchmark
+by instance depth from 0 to 8 and tested larger starting sets and
+eleven families of dependency sets (Section~\ref{sec:results}).
 
-On the benchmark, each $K$-round rule-reader ensemble classifies every
-derivable attribute of depth at most $K$ correctly. Beyond that depth, the errors are consistent with
-Theorem~\ref{thm:local}, but how the networks err depends on what they
-saw in training. With examples from every depth, the five members tend
-to hedge together. With only shallow examples, they confidently agree
-on ``not derivable'' \citep{lakshminarayanan2017,vieira2026}.
+Every rule-reader ensemble correctly classified all derivable attributes
+through depth $K$. Beyond that point, the five members tended to give
+similar predictions. When trained across depths, they often hedged.
+When trained only through depth $K$, they assigned every deeper
+attribute a probability close to zero.
 
-For the table reader, the choice of aggregation matters. With a maximum
-in place of a sum, even a reader trained only through depth 1 is exact
-on larger starting sets and all eleven test sets, including chains of
-depth 15 \citep{velickovic2020,xu2021}. In a pilot with one seed, repeating
-the same round until predictions stabilize lets a rule reader follow
-chains well beyond its training depth
-\citep{schwarzschild2021}.
+The choice of aggregation mattered for the table reader. With max
+aggregation, a reader trained only through depth 1 made no errors
+on larger starting sets or any of the eleven test sets, including
+chains of depth 15. Summing messages led to errors on several tests,
+as in other studies of graph algorithms \citep{velickovic2020,xu2021}.
+In a one-seed pilot, a rule reader that repeated the same update until
+its predictions stabilized also followed chains well beyond its
+training depth \citep{schwarzschild2021}.
 
 \paragraph{Contributions.}
-\begin{itemize}[leftmargin=*]
-  \item A depth-balanced benchmark for learned attribute closure with a
-        known worst-case depth limit for a $K$-round rule reader
+\begin{itemize}[leftmargin=*,itemsep=2pt,parsep=0pt,topsep=4pt]
+  \item A benchmark balanced by instance depth for a task with a known
+        worst-case limit on what a $K$-round rule reader can compute
         (Section~\ref{sec:setup}).
-  \item A comparison of networks that read the same dependencies as rules
-        or as an Armstrong relation. To our knowledge, our table reader
-        is the first network trained to read Armstrong relations for
-        previously unseen dependency sets (Section~\ref{sec:results}).
-  \item An analysis of ensemble uncertainty at the depth limit: what
-        warning there is comes from each network's own probability, not
-        from disagreement among the members (Section~\ref{sec:results}).
-  \item Proofs in Lean~4 with Mathlib of the table characterization of
-        closure (a classical result), the one-round computation and the
-        depth limit for every $K$-round rule reader
-        (Section~\ref{sec:theory} and Appendix~\ref{app:lean}). To our
-        knowledge, these three statements have not been machine-checked
-        before.
+  \item A comparison of two ways to present the same dependencies to
+        a network. To our knowledge, ours is the first network trained
+        to read Armstrong relations for previously unseen dependency
+        sets (Section~\ref{sec:results}).
+  \item An analysis of how much ensemble members disagree and how
+        well that disagreement identifies errors. Even small differences
+        between members can help rank errors (Section~\ref{sec:results}).
+  \item Proofs in Lean~4 with Mathlib of the classical table
+        characterization, the one-round computation and the depth limit
+        for rule readers (Section~\ref{sec:theory} and
+        Appendix~\ref{app:lean}). To our knowledge, none of these three
+        results had previously been machine-checked.
 \end{itemize}

@@ -1,13 +1,13 @@
 \section{Theory}\label{sec:theory}
 
-A table reader can compute closure in one round at any depth; a rule
-reader with $K$ rounds can already fail at depth $K + 1$. The table
-result is classical (Remark~\ref{rem:prior}), and for the rule reader we
-use the standard locality argument for message passing
-\citep{loukas2020}. Every lemma and theorem here has a machine-checked
-counterpart in Lean~4 (Appendix~\ref{app:lean}).
+A table reader can compute closure in one round even when forward
+chaining takes many steps. A $K$-round rule reader can already fail at
+depth $K+1$. The first result follows from a classical characterization
+of closure (Remark~\ref{rem:prior}). The second follows from the
+locality of message passing \citep{loukas2020}. Appendix~\ref{app:lean}
+lists the corresponding Lean~4 proofs.
 
-\subsection{Reading a table: one round is enough}
+\subsection{One round suffices for a table}
 
 \begin{lemma}\label{lem:meet}
 If every member of a family $\mathcal{F}$ of subsets of $\R$ is closed,
@@ -15,9 +15,9 @@ then $\bigcap \mathcal{F}$ is closed (with $\bigcap \emptyset = \R$).
 \end{lemma}
 
 \begin{proof}
-If $(Y \to A) \in \Sigma$ and $Y \subseteq \bigcap \mathcal{F}$, then
-$Y \subseteq S$ for each $S \in \mathcal{F}$, so $A \in S$ for each, since
-each is closed. Hence $A \in \bigcap \mathcal{F}$.
+Suppose $(Y \to A) \in \Sigma$ and $Y \subseteq \bigcap \mathcal{F}$.
+Every $S \in \mathcal{F}$ contains $Y$ and is closed, so every such
+$S$ contains $A$. Hence $A \in \bigcap \mathcal{F}$.
 \end{proof}
 
 \begin{lemma}\label{lem:least}
@@ -26,22 +26,23 @@ each is closed. Hence $A \in \bigcap \mathcal{F}$.
 \end{lemma}
 
 \begin{proof}
-(a) By induction, $\T^{k}(X) \subseteq S$ for every $k$: it holds for
-$k = 0$, and if $\T^{k}(X) \subseteq S$, each $A$ added in round $k + 1$
-has some $(Y \to A) \in \Sigma$ with $Y \subseteq \T^{k}(X) \subseteq S$,
-so $A \in S$ because $S$ is closed. (b) By (a), $\cl(X)$ lies inside every
-set intersected; by (F1) and (F2) it is one of them.
+(a) We show by induction that $\T^k(X) \subseteq S$. This holds at
+$k=0$ by assumption. If it holds at $k$, every $A$ added in the next
+round follows from a rule $Y \to A$ with $Y \subseteq \T^k(X)
+\subseteq S$. Since $S$ is closed, it also contains $A$.
+(b) By (a), $\cl(X)$ is a subset of each set in the intersection. By (F1)
+and (F2), it is itself one of those sets.
 \end{proof}
 
 \begin{definition}[Rows of the table]\label{def:rows}
 A closed set $M \neq \R$ is \emph{meet-irreducible} if
 $M \neq \bigcap \{\, S \in \Lat : M \subsetneq S \,\}$. These sets form
-$\Mirr$; with the reference row, they are the rows of our Armstrong
-relations \citep{beeri1984,mannila1986}.
+$\Mirr$. Together with the reference row, they give our Armstrong
+relation \citep{beeri1984,mannila1986}.
 \end{definition}
 
 \begin{theorem}[Closure from the table]\label{thm:table}
-For every $X \in \pow$ and $A \in \R$:\quad
+For every $X \in \pow$ and $A \in \R$,\quad
 $A \in \cl(X) \iff \forall M \in \Mirr \;\bigl( X \subseteq M \implies A \in M \bigr)$.
 \end{theorem}
 
@@ -49,15 +50,13 @@ $A \in \cl(X) \iff \forall M \in \Mirr \;\bigl( X \subseteq M \implies A \in M \
 ($\Rightarrow$) A row $M \supseteq X$ is closed, so
 $\cl(X) \subseteq M$ by Lemma~\ref{lem:least}(a), and $A \in M$.
 
-($\Leftarrow$) Suppose $A \notin \cl(X)$; we find a row that contains $X$
-and lacks $A$. The collection
-$\mathcal{C} = \{\, S \in \Lat : X \subseteq S,\ A \notin S \,\}$ contains
-$\cl(X)$ by (F1), (F2), and is finite, so it has a member $M$ not strictly
-contained in any other member. $M$ is closed, and $M \neq \R$ since
-$A \notin M$. Every closed $S \supsetneq M$ contains $X$, so it is not in
-$\mathcal{C}$ by the choice of $M$, and therefore contains $A$. So $A$ lies
-in $\bigcap \{\, S \in \Lat : M \subsetneq S \,\}$ but not in $M$, and
-$M \in \Mirr$.
+($\Leftarrow$) Suppose $A \notin \cl(X)$. We look for a row containing
+$X$ but missing $A$. By (F1) and (F2), $\cl(X)$ belongs to the finite
+collection $\mathcal{C}=\{\,S\in\Lat : X\subseteq S,\ A\notin S\,\}$.
+Choose a maximal member $M$ of $\mathcal{C}$. Since $A\notin M$, we
+have $M\ne\R$. Every closed set strictly containing $M$ contains $X$
+and, by maximality, must also contain $A$. Their intersection therefore
+contains $A$, while $M$ does not. Thus $M\in\Mirr$ is the required row.
 \end{proof}
 
 \begin{corollary}[One round of message passing]\label{cor:oneround}
@@ -81,25 +80,26 @@ which by Theorem~\ref{thm:table} is $A \in \cl(X)$.
 \end{proof}
 
 \begin{remark}[Prior work and what changes]\label{rem:prior}
-Read as Horn clauses, the dependencies have the closed sets as models.
-The characteristic models of \citet{kautz1993} are here the
-meet-irreducible sets and $\R$, and their Theorem~5 says a Horn clause is
-entailed exactly when it holds in every characteristic model; for $X \to A$ that is
-Theorem~\ref{thm:table} \citep[see also][]{khardon1999,wild2017}.
-\citet{rudolph2007workshop,rudolph2007} computes the closure operator of
-a formal context with a three-layer network whose hidden units are the
-objects; with our rows as objects this is the computation in
-Corollary~\ref{cor:oneround}. There the weights encode one particular
-table, so each closure operator needs its own network. In
-Corollary~\ref{cor:oneround} the table is an input, and the same weights
-work for every $\Sigma$. For 0/1 inputs, the products
-reduce to ReLUs of the form $\max(0, x_B - m_{M,B})$, and a unit test in
-our repository checks these hand-set weights against exact closures. In
-Section~\ref{sec:results} we \emph{train} networks of this shape on many
-dependency sets and test them on new ones.
+The models of the Horn clauses are precisely the closed sets.
+Here the characteristic models of \citet{kautz1993} are the
+meet-irreducible sets and $\R$. Their Theorem~5 says that a Horn clause is
+entailed exactly when every characteristic model satisfies it. Applied
+to $X \to A$, this gives Theorem~\ref{thm:table}
+\citep[see also][]{khardon1999,wild2017}.
+
+\citet{rudolph2007workshop,rudolph2007} computes the closure operator
+of a formal context with a three-layer network, using one hidden unit
+per object. Taking our rows as objects gives the computation in
+Corollary~\ref{cor:oneround}. In that construction the weights encode
+the table, so changing the closure operator requires a new network.
+In ours, the table is an input. The same weights work for every
+$\Sigma$. On binary inputs the products reduce to ReLUs such as
+$\max(0,x_B-m_{M,B})$. A unit test checks these hand-set weights
+against exact closures. In Section~\ref{sec:results} we ask whether a
+network can learn the computation and apply it to new tables.
 \end{remark}
 
-\subsection{\texorpdfstring{Reading rules: $K$ rounds cannot see depth $K+1$}{Reading rules: K rounds cannot see depth K+1}}
+\subsection{The depth limit for rule readers}
 
 \begin{definition}[$K$-round rule reader]\label{def:reader}
 Given arbitrary functions $\iota$, $F_k$, $U_k$ $(1 \le k \le K)$ and
@@ -119,13 +119,13 @@ Our rule readers have this form (Section~\ref{sec:setup}). Since the
 functions are arbitrary, what follows holds for every weight setting and
 every training procedure.
 
-\begin{definition}[Attributes within $k$ dependencies behind $A$]
+\begin{definition}[Attributes that can reach $A$ in at most $k$ steps]
 $N_0(A) = \{A\}$ and
 $N_{k+1}(A) = \{A\} \cup \bigcup_{(Y \to A) \in \Sigma} \bigcup_{B \in Y} N_k(B)$.
 An induction on $k$ shows $N_k(A) \subseteq N_{k+1}(A)$.
 \end{definition}
 
-\begin{lemma}[News travels one dependency per round]\label{lem:local}
+\begin{lemma}[Locality of a rule reader]\label{lem:local}
 Let $h$ and $h'$ be the states of a rule reader on $(\Sigma, X)$ and
 $(\Sigma, X')$. If $X$ and $X'$ contain the same attributes of $N_k(A)$,
 then $h^{(k)}_A = h'^{(k)}_A$.
@@ -135,7 +135,7 @@ then $h^{(k)}_A = h'^{(k)}_A$.
 By induction on $k$, for all $A$ at once. For $k = 0$, $N_0(A) = \{A\}$,
 so $\ind{A \in X} = \ind{A \in X'}$ and the states agree. For the step,
 let $X, X'$ agree on $N_{k+1}(A)$. They agree on $N_k(A) \subseteq
-N_{k+1}(A)$, so $h^{(k)}_A = h'^{(k)}_A$; and for every
+N_{k+1}(A)$, so $h^{(k)}_A = h'^{(k)}_A$. For every
 $(Y \to A) \in \Sigma$ and $B \in Y$ they agree on
 $N_k(B) \subseteq N_{k+1}(A)$, so $h^{(k)}_B = h'^{(k)}_B$. The update for
 $h^{(k+1)}_A$ thus applies the same functions to the same arguments.
@@ -145,17 +145,17 @@ $h^{(k+1)}_A$ thus applies the same functions to the same arguments.
 Let $K \ge 0$ and $|\R| \ge K + 2$. For every $K$-round rule reader $\Phi$
 there are $\Sigma$, $X$, $X'$ and $A$ with $A \in \cl(X)$,
 $\delta_{\Sigma,X}(A) = K + 1$, $A \notin \cl(X')$, and
-$\Phi(\Sigma, X)_A = \Phi(\Sigma, X')_A$; so $\Phi$ is wrong on one of
+$\Phi(\Sigma, X)_A = \Phi(\Sigma, X')_A$. Thus $\Phi$ must err on at least one of
 the two inputs.
 \end{theorem}
 
 \begin{proof}
 Take distinct attributes $B_0, \dots, B_{K+1}$, the chain
 $\Sigma = \{\, B_{j-1} \to B_j : 1 \le j \le K+1 \,\}$, $X = \{B_0\}$,
-$X' = \emptyset$ and $A = B_{K+1}$. Chaining from $X$ gives
+$X' = \emptyset$ and $A = B_{K+1}$. For $0\le k\le K+1$, chaining from $X$ gives
 $\T^{k}(X) = \{B_0, \dots, B_k\}$, so $B_{K+1}$ first appears in round
-$K + 1$; from $\emptyset$ nothing is derived, since every left side is
-non-empty. Only $B_{j-1} \to B_j$ derives $B_j$, so
+$K+1$. From $\emptyset$ we derive nothing because every left side is
+nonempty. Only $B_{j-1} \to B_j$ derives $B_j$, so
 $N_K(B_{K+1}) = \{B_1, \dots, B_{K+1}\}$, which misses $B_0$, the only
 attribute where $X$ and $X'$ differ. By Lemma~\ref{lem:local} the states,
 and hence the outputs, agree.
@@ -163,7 +163,8 @@ and hence the outputs, agree.
 
 The same pair of inputs works for every ensemble member, regardless
 of seed. If $|\R| \ge K + 3$, adding an unused attribute to both $X$
-and $X'$ gives non-empty starting sets. The theorem concerns only message passing
-along dependencies. The table test, by contrast, is first-order over the
-rows and hence lies in $\mathsf{AC}^0$, the constant-depth circuits of
-AND and OR gates \citep{barrington1990}.
+and $X'$ gives non-empty starting sets. The theorem applies only to message passing
+along dependencies. The table test is first-order over the rows and
+hence lies in $\mathsf{AC}^0$, the class of polynomial-size,
+constant-depth circuits with unbounded fan-in AND and OR gates and
+negations at the inputs \citep{barrington1990}.
