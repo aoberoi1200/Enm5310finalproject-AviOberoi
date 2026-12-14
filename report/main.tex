@@ -1,13 +1,17 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\input{glyphtounicode}
+\pdfgentounicode=1
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{enumitem}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
-\usepackage{xcolor}
+\hypersetup{pdftitle={Rules or Tables? Where the Depth Limit of Learned Attribute Closure Comes From},
+            pdfauthor={Avi Oberoi}}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
@@ -18,7 +22,7 @@
 \theoremstyle{remark}
 \newtheorem{remark}{Remark}
 
-% ---- notation (same as in theory_draft.tex) --------------------------------
+% notation
 \newcommand{\R}{\mathfrak{R}}                      % the attributes
 \newcommand{\pow}{\wp(\R)}                         % all subsets of the attributes
 \newcommand{\cl}{\operatorname{cl}_{\Sigma}}       % closure
@@ -28,13 +32,11 @@
 \newcommand{\ind}[1]{\mathbf{1}\!\left[#1\right]}  % 1 if true, 0 if false
 \newcommand{\ms}[1]{\{\!\!\{#1\}\!\!\}}            % a multiset
 
-% ---- drafting aids: delete before submission --------------------------------
-
 \title{Rules or Tables? Where the Depth Limit of\\ Learned Attribute Closure Comes From}
 \author{Avi Oberoi\\
 \normalsize ENM 5310: Data-driven Modeling and Probabilistic Scientific Computing\\
 \normalsize University of Pennsylvania, Fall 2026\\[2pt]
-\normalsize Code and Lean proofs: \url{https://github.com/aoberoi1200/Enm5310finalproject-AviOberoi}}
+\small Code and Lean proofs: \url{https://github.com/aoberoi1200/Enm5310finalproject-AviOberoi}}
 \date{}
 
 \begin{document}

@@ -4,6 +4,8 @@
 
 Avi Oberoi · Final project for ENM 5310: Data-driven Modeling and Probabilistic Scientific Computing · University of Pennsylvania, Fall 2026
 
+**Report:** [report/rules_or_tables.pdf](report/rules_or_tables.pdf) · **Lean proofs:** [formal/FDClosure.lean](formal/FDClosure.lean)
+
 ---
 
 ## The question
@@ -16,8 +18,8 @@ Learned models increasingly stand in for exact, step-by-step procedures. A model
 
 ## What we found
 
-- **A network with $K$ rounds is exact up to depth $K$ and fails beyond it.** This matches a locality argument: after $K$ rounds an attribute has only seen what lies within $K$ rule applications of it.
-- **Copies of the network do not disagree beyond their reach.** Trained on every depth, each copy gives nearly the same hedged, calibrated probability, so the uncertainty sits in each network's own output and the disagreement between copies stays near zero. Trained on shallow problems only, every copy is confidently wrong.
+- **A network with $K$ rounds gets every derivable attribute up to depth $K$ right and fails beyond it.** This matches a locality argument: after $K$ rounds an attribute has only seen what lies within $K$ rule applications of it.
+- **Copies of the network do not disagree beyond their reach.** Trained on every depth, each copy gives nearly the same hedged, calibrated probability, so the uncertainty sits in each network's own output and the disagreement between copies stays small. Trained on shallow problems only, every copy is confidently wrong.
 - **The limit belongs to the form of the input.** Given the same dependency set as a table (its Armstrong relation) in place of a list of rules, a network with a single round is correct at every depth, including when it has only ever trained on problems of depth 1.
 
 ![Accuracy by attribute depth for rule readers with K rounds and the one-round table reader](report/figures/accuracy_by_depth.png)
@@ -39,8 +41,8 @@ Closure makes a clean test case. Exact answers are cheap to compute, so every pr
 3. **Experiments.** Two designs, run on the same data:
    - *Mixed depths.* Train models with $K = 1, 2, 3, \dots$ rounds on problems of every depth, and grade each at every depth. A $K$-round model cannot reach past depth $K$ however it is trained, so this locates each model's breaking point.
    - *Shallow only.* Train on problems of depth at most $K$ and test on deeper ones the model has never seen.
-4. **Uncertainty.** An ensemble of 5 independently trained models, with their disagreement as the uncertainty estimate. Accuracy, calibration, and disagreement are each measured as a function of depth.
-5. **Rules against a table.** The same dependency set can be handed to a network in a second form: its **Armstrong relation**, a small example table that satisfies exactly the dependencies that follow from $F$. From the table, $A \in X^+$ exactly when every pair of rows that agrees on $X$ also agrees on $A$, which needs no chaining. A one-round network that reads the table is compared with the $K$-round networks that read the rules. Training problems start from one or two attributes; the table reader is also tested on starting sets of up to eight, and every network on eleven kinds of dependency sets unlike the training data.
+4. **Uncertainty.** An ensemble of 5 independently trained models, with two measures: the uncertainty of the averaged prediction and the disagreement between copies. Accuracy, calibration, and both measures are reported as a function of depth.
+5. **Rules against a table.** The same dependency set can be handed to a network in a second form: its **Armstrong relation**, a small example table that satisfies exactly the dependencies that follow from $F$. From the table, $A \in X^+$ exactly when every pair of rows that agrees on $X$ also agrees on $A$, which needs no chaining. This test is classical (Kautz, Kearns and Selman, 1993). A one-round network that reads the table is compared with the $K$-round networks that read the rules. Training problems start from one or two attributes; the table reader is also tested on starting sets of up to eight, and every network on eleven kinds of dependency sets unlike the training data.
 
 ## Dataset
 
@@ -62,7 +64,7 @@ Every split holds every depth. A depth cut-off can be applied when loading, so t
 | Ensemble analysis: uncertainty, detection, calibration | Done; results in `results/` |
 | Larger starting sets and eleven shifted dependency sets | Done; results in `results/` |
 | Lean 4 proofs of both theorems and the one-round network | Done; `formal/FDClosure.lean` compiles with no `sorry` |
-| Report | Written; source in `report/` |
+| Report | Final: `report/rules_or_tables.pdf`; source in `report/` |
 
 ## Quickstart
 
@@ -78,13 +80,13 @@ python scripts/train.py --rounds 3 --design shallow   #train on depth <= 3 only
 python scripts/benchmark.py          #find the fastest thread count for this machine
 python scripts/sweep.py              #train rounds 1-8 for both designs
 python scripts/train.py --rounds 3 --design shallow --looped   #looped network
-python scripts/plot_staircase.py     #Figure 1: accuracy by depth for every network
+python scripts/plot_staircase.py     #plot accuracy by depth for every network
 python scripts/sweep.py --seeds 1 2 3 4               #four more copies of every network
 python scripts/analyze_ensemble.py   #score the five-copy ensembles on the test problems
-python scripts/plot_uncertainty.py   #Figures 2-3: uncertainty by depth, calibration
+python scripts/plot_uncertainty.py   #plot uncertainty by depth and calibration
 python scripts/train_table.py        #train the one-round table reader, five copies
 python scripts/analyze_table.py      #score the table reader on the test problems
-python scripts/plot_readers.py       #Figure 4: reading rules against reading a table
+python scripts/plot_readers.py       #plot the rule readers against the table reader
 python scripts/check_start_sizes.py  #ask about starting sets larger than any seen in training
 python scripts/check_shifts.py       #test on dependency sets unlike the training data
 python scripts/check_shallow_confidence.py  #per-attribute confidence of shallow-trained readers beyond reach
@@ -116,8 +118,8 @@ The files in `results/` are committed, so `make_report_figures.py` rebuilds ever
 | `fdclosure/evaluate.py` | Finds the trained networks in `runs/` and scores them on any set of problems |
 | `fdclosure/plots.py` | Shared drawing code for the figures |
 | `fdclosure/shortcuts.py` | Shortcut check: how well simple counts predict the label |
-| `report/` | The report: `main.tex`, one file per section in `sections/`, `references.bib`, and the figures and tables that `make_report_figures.py` writes. Build with `latexmk -pdf main.tex` |
-| `formal/FDClosure.lean` | Lean 4 (Mathlib) statements and machine-checked proofs of the two theorems: closure from the table, and the depth limit of rule readers |
+| `report/` | The report: `rules_or_tables.pdf`, and its source: `main.tex`, one file per section in `sections/`, `references.bib`, and the figures and tables that `make_report_figures.py` writes. Build with `latexmk -pdf main.tex` |
+| `formal/FDClosure.lean` | Lean 4 (Mathlib) statements and machine-checked proofs of both theorems and the one-round network: closure from the table, and the depth limit of rule readers |
 | `scripts/make_dataset.py` | Builds the dataset, plots the depth histogram, runs the shortcut check |
 | `scripts/overfit_check.py` | Trains the network on 32 problems until it gets all of them right |
 | `scripts/train.py` | Trains one network, prints its scores at every depth, saves it under `runs/` |
@@ -127,7 +129,7 @@ The files in `results/` are committed, so `make_report_figures.py` rebuilds ever
 | `scripts/analyze_ensemble.py` | Scores each five-copy ensemble at every depth; writes `results/ensemble_test.json` |
 | `scripts/plot_uncertainty.py` | Draws uncertainty by depth and the reliability diagrams |
 | `scripts/train_table.py` | Builds the Armstrong relations and trains the table reader |
-| `scripts/analyze_table.py` | Scores the table-reader ensembles; writes `results/table_test.json` |
+| `scripts/analyze_table.py` | Scores the table-reader ensembles; writes `results/tablemax_test.json`, or `results/table_test.json` for sum |
 | `scripts/plot_readers.py` | Draws the rule readers and the table reader side by side |
 | `scripts/check_start_sizes.py` | Re-asks the test problems with starting sets of 1 to 8 attributes; writes `results/start_sizes_test.json` |
 | `scripts/check_shallow_confidence.py` | For each shallow-trained rule reader, the largest probability, total uncertainty and disagreement on any single attribute beyond its reach; writes `results/shallow_beyond_reach.json` |
@@ -149,6 +151,9 @@ The files in `results/` are committed, so `make_report_figures.py` rebuilds ever
 - W. W. Armstrong, "Dependency structures of data base relationships," *Proc. IFIP Congress*, 1974.
 - C. Beeri, M. Dowd, R. Fagin, and R. Statman, "On the structure of Armstrong relations for functional dependencies," *Journal of the ACM* 31(1), 1984.
 - C. Beeri and P. A. Bernstein, "Computational problems related to the design of normal form relational schemas," *ACM TODS* 4(1), 1979.
+- H. A. Kautz, M. J. Kearns, and B. Selman, "Reasoning with characteristic models," *Proc. AAAI-93*, 1993.
+- S. Rudolph, "Using FCA for encoding closure operators into neural networks," *ICCS 2007*, LNAI 4604, 2007.
+- A. Loukas, "What graph neural networks cannot learn: Depth vs width," *ICLR*, 2020.
 - W. Merrill and A. Sabharwal, "The parallelism tradeoff: Limitations of log-precision transformers," *TACL* 11, 2023.
 - E. Vompa and T. Tammet, "The scaling properties of implicit deductive reasoning in transformers," arXiv:2605.04330, 2026.
 - B. Lakshminarayanan, A. Pritzel, and C. Blundell, "Simple and scalable predictive uncertainty estimation using deep ensembles," *NeurIPS*, 2017.

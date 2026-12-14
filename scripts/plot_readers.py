@@ -1,4 +1,4 @@
-"""Figure 4: reading rules against reading a table.
+"""Plot the rule readers against the table reader.
 
 One grid per design. The upper rows are the rule readers with K = 1 to 8
 rounds; the bottom row is the table reader, which has one round. Each cell

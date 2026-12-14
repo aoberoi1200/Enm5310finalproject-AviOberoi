@@ -1,4 +1,4 @@
-"""Figure 1: accuracy at every attribute depth, for every number of rounds.
+"""Plot accuracy at every attribute depth, for every number of rounds.
 
 Reads the runs written by scripts/sweep.py and draws one grid per design.
 Each row is a network, each column an attribute depth, and the heavy line

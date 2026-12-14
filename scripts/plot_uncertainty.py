@@ -1,4 +1,4 @@
-"""Figures 2 and 3: where the ensembles are uncertain, and whether they are calibrated.
+"""Plot where the ensembles are uncertain, and whether they are calibrated.
 
 Reads results/ensemble_<split>.json, written by scripts/analyze_ensemble.py.
 
@@ -54,7 +54,7 @@ def main() -> None:
 
     args.out.mkdir(parents=True, exist_ok=True)
 
-    #Figure 2. Every panel shares one colour scale, 0 to 1 bit.
+    #Every uncertainty panel shares one colour scale, 0 to 1 bit.
     fig, axes = plt.subplots(
         len(MEASURES), len(designs), figsize=(6.4 * len(designs), 4.4 * len(MEASURES)),
         squeeze=False, constrained_layout=True,
@@ -70,7 +70,7 @@ def main() -> None:
     plt.close(fig)
     print(f"Wrote {out}")
 
-    #Figure 3. One colour per number of rounds, light to dark. Marker area
+    #Calibration: one colour per number of rounds, light to dark. Marker area
     #follows how many predictions fall in the bin.
     shade = LinearSegmentedColormap.from_list("rounds", ["#9cc4f2", BLUES[1], BLUES[2]])
     fig, axes = plt.subplots(1, len(designs), figsize=(5.2 * len(designs), 4.8),
