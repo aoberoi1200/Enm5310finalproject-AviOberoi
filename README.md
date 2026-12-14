@@ -19,7 +19,7 @@ Learned models increasingly stand in for exact, step-by-step procedures. A model
 ## What we found
 
 - **A network with $K$ rounds gets every derivable attribute up to depth $K$ right and fails beyond it.** This matches a locality argument: after $K$ rounds an attribute has only seen what lies within $K$ rule applications of it.
-- **Copies of the network do not disagree beyond their reach.** Trained on every depth, each copy gives nearly the same hedged, calibrated probability, so the uncertainty sits in each network's own output and the disagreement between copies stays small. Trained on shallow problems only, every copy is confidently wrong.
+- **Copies of the network largely agree beyond their reach, even when they are wrong.** Trained on every depth, each copy gives nearly the same hedged, calibrated probability, so most of the uncertainty sits in each network's own output. The disagreement between copies is small, yet it still ranks the ensemble's errors almost as well as the total uncertainty does (AUROC 0.71 to 0.99 against 0.79 to 0.99). Trained on shallow problems only, every copy is confidently wrong and neither measure reliably flags the errors.
 - **The limit belongs to the form of the input.** Given the same dependency set as a table (its Armstrong relation) in place of a list of rules, a network with a single round is correct at every depth, including when it has only ever trained on problems of depth 1.
 
 ![Accuracy by attribute depth for rule readers with K rounds and the one-round table reader](report/figures/accuracy_by_depth.png)
