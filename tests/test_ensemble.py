@@ -49,13 +49,13 @@ def test_auroc_known_values():
     assert auroc(torch.tensor([0.1, 0.2, 0.8, 0.9]), positive) == pytest.approx(1.0)
     assert auroc(torch.tensor([0.9, 0.8, 0.2, 0.1]), positive) == pytest.approx(0.0)
     assert auroc(torch.tensor([0.1, 0.4, 0.35, 0.8]), positive) == pytest.approx(0.75)
-    assert auroc(torch.zeros(4), positive) == pytest.approx(0.5)  # all tied
+    assert auroc(torch.zeros(4), positive) == pytest.approx(0.5)  #all tied
     assert math.isnan(auroc(torch.rand(4), torch.zeros(4)))
 
 
 def test_auroc_matches_counting_pairs():
     g = torch.Generator().manual_seed(1)
-    score = torch.randint(0, 5, (200,), generator=g).float()  # many ties
+    score = torch.randint(0, 5, (200,), generator=g).float()  #many ties
     positive = torch.rand(200, generator=g) < 0.3
     pos, neg = score[positive], score[~positive]
     wins = (pos[:, None] > neg[None, :]).double() + 0.5 * (pos[:, None] == neg[None, :]).double()

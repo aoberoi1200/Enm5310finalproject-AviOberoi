@@ -5,17 +5,18 @@ example table that satisfies exactly the FDs that follow from the set. The
 network sees that table in place of the FDs.
 
 Usage:
-    python scripts/train_table.py                       # both designs, seeds 0-4
+    python scripts/train_table.py                       #both designs, seeds 0-4
     python scripts/train_table.py --designs shallow --seeds 0
     python scripts/train_table.py --threads 4
-    python scripts/train_table.py --aggregate sum       # the sum-aggregation variant
+    python scripts/train_table.py --aggregate sum       #the sum-aggregation variant
 
 Designs:
     mixed    train on problems of every depth
     shallow  train only on problems of depth at most 1
 
-Each run is saved under runs/tablemax_<design>_seed<seed>/ (table_... for sum). Runs that already
-exist are skipped; use --redo to train them again.
+Each run is saved under runs/tablemax_<design>_seed<seed>/, or
+runs/table_<design>_seed<seed>/ for sum. Runs that already exist are
+skipped; use --redo to train them again.
 Next: python scripts/analyze_table.py
 """
 
@@ -27,12 +28,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import torch  # noqa: E402
+import torch  #noqa: E402
 
-from fdclosure.dataset import load_jsonl  # noqa: E402
-from fdclosure.table_model import collate_tables  # noqa: E402
-from fdclosure.train import format_scores  # noqa: E402
-from fdclosure.train_table import SHALLOW_DEPTH, TableConfig, save_table_run, train_table  # noqa: E402
+from fdclosure.dataset import load_jsonl  #noqa: E402
+from fdclosure.table_model import collate_tables  #noqa: E402
+from fdclosure.train import format_scores  #noqa: E402
+from fdclosure.train_table import SHALLOW_DEPTH, TableConfig, save_table_run, train_table  #noqa: E402
 
 BAR = 0.98
 

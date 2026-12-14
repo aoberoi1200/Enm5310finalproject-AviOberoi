@@ -1,14 +1,11 @@
 """Shortcut check: how well do simple counts predict the label?
 
 A model can score well without chaining rules if surface counts give the
-answer away. For each attribute outside the starting set (those inside are
-trivially in the closure), this module predicts "in the closure or not" from
-counts alone and reports the accuracy.
+answer away. For each attribute outside the starting set, this module
+predicts the label from counts alone and reports the accuracy.
 
-The predictor is a lookup table: for each value of the count features seen
-in training, predict the majority label seen with that value. On the
-training data no other predictor using only those features does better, so
-its test accuracy shows how much the counts give away.
+The predictor is a lookup table: for each value of the count features
+seen in training, predict the majority label seen with that value.
 """
 
 from __future__ import annotations

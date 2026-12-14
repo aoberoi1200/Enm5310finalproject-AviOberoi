@@ -19,16 +19,16 @@ from fdclosure.model import loss_fn
 from fdclosure.table_model import TableBatch, TableReader, predict_tables
 from fdclosure.train import accuracy_within_reach, by_depth
 
-SHALLOW_DEPTH = TableReader.rounds  # the shallow design sees depth <= 1 only
-DEFAULT_EPOCHS = {"mixed": 15, "shallow": 60}  # roughly the same number of training steps
+SHALLOW_DEPTH = TableReader.rounds  #the shallow design sees depth <= 1 only
+DEFAULT_EPOCHS = {"mixed": 15, "shallow": 60}  #roughly the same number of training steps
 
 
 @dataclass
 class TableConfig:
-    design: str = "mixed"  # "mixed" or "shallow"
-    aggregate: str = "max"  # "max" or "sum"; see TableReader
+    design: str = "mixed"  #"mixed" or "shallow"
+    aggregate: str = "max"  #"max" or "sum"; see TableReader
     hidden: int = 64
-    epochs: int = 0  # 0 = the default for the design
+    epochs: int = 0  #0 = the default for the design
     batch_size: int = 64
     lr: float = 1e-3
     grad_clip: float = 1.0

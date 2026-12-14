@@ -24,13 +24,13 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from fdclosure.dataset import load_jsonl  # noqa: E402
-from fdclosure.ensemble import available_seeds, load_model, member_probabilities  # noqa: E402
-from fdclosure.model import collate  # noqa: E402
-from fdclosure.shifts import SHIFTS, sample  # noqa: E402
-from fdclosure.train import TrainConfig  # noqa: E402
+from fdclosure.dataset import load_jsonl  #noqa: E402
+from fdclosure.ensemble import available_seeds, load_model, member_probabilities  #noqa: E402
+from fdclosure.model import collate  #noqa: E402
+from fdclosure.shifts import SHIFTS, sample  #noqa: E402
+from fdclosure.train import TrainConfig  #noqa: E402
 
-MAX_ROUNDS = 32  # the looped reader's cap, as in ClosureNet.run_to_fixpoint
+MAX_ROUNDS = 32  #the looped reader's cap, as in ClosureNet.run_to_fixpoint
 
 
 def overlap(data_dir: Path) -> dict:
@@ -59,7 +59,7 @@ def by_depth(runs: Path, rounds: int, instances) -> dict:
 
 
 def looped_rounds(model, instances, batch_size: int = 1024) -> dict:
-    """Rounds run per batch (as in the reported scores) and per single instance."""
+    """Rounds run per batch, as in the reported scores, and per single instance."""
     per_batch = []
     with torch.no_grad():
         for i in range(0, len(instances), batch_size):

@@ -1,19 +1,15 @@
 """Ensembles: several copies of one network, trained from different seeds.
 
-Every copy sees the same data and has the same design; only the random
-starting weights and the shuffling differ. Where the data pins the answer
-down, the copies agree. Where it does not, they are free to differ. Two
-numbers per attribute summarise this, both in bits (0 to 1):
+Every copy sees the same data and has the same design. Two numbers per
+attribute summarise how they behave, both in bits from 0 to 1:
 
-  total uncertainty   entropy of the averaged prediction. High when the
-                      ensemble as a whole is unsure, for any reason.
+  total uncertainty   entropy of the averaged prediction
   disagreement        total uncertainty minus the average entropy of the
-                      individual copies. High only when the copies give
-                      different answers from each other.
+                      individual copies
 
-A copy that says 0.5 on its own is unsure. Five copies that all say 0.5
-have high total uncertainty and zero disagreement. Five copies split
-between 0.02 and 0.98 have high disagreement.
+Five copies that all say 0.5 have high total uncertainty and zero
+disagreement. Five copies split between 0.02 and 0.98 have high
+disagreement.
 """
 
 from __future__ import annotations
@@ -76,7 +72,7 @@ def uncertainty(members: torch.Tensor) -> dict[str, torch.Tensor]:
     return {
         "probability": mean,
         "total": total,
-        # Never negative in exact arithmetic (entropy is concave); clamp rounding noise.
+        #Clamp rounding noise. The exact value is never negative.
         "disagreement": (total - within).clamp(min=0.0),
     }
 
@@ -89,8 +85,7 @@ def log_loss(prob: torch.Tensor, label: torch.Tensor) -> torch.Tensor:
 def auroc(score: torch.Tensor, positive: torch.Tensor) -> float:
     """Chance that a random positive has a higher score than a random negative.
 
-    0.5 means the score carries no information; 1.0 means it separates the
-    two groups perfectly. Ties count half.
+    0.5 is chance and 1.0 is perfect separation. Ties count half.
     """
     score, positive = score.flatten().double(), positive.flatten().bool()
     n_pos, n_neg = int(positive.sum()), int((~positive).sum())
@@ -99,7 +94,7 @@ def auroc(score: torch.Tensor, positive: torch.Tensor) -> float:
     order = torch.argsort(score)
     ranks = torch.empty_like(score)
     ranks[order] = torch.arange(1, len(score) + 1, dtype=torch.double)
-    # Give tied scores the average of their ranks.
+    #Give tied scores the average of their ranks.
     values, inverse, counts = torch.unique(score, return_inverse=True, return_counts=True)
     if len(values) < len(score):
         sums = torch.zeros(len(values), dtype=torch.double).scatter_add_(0, inverse, ranks)
@@ -110,10 +105,9 @@ def auroc(score: torch.Tensor, positive: torch.Tensor) -> float:
 def reliability(prob: torch.Tensor, label: torch.Tensor, bins: int = 10) -> dict:
     """Compare predicted probabilities with how often the attribute is derivable.
 
-    Predictions are grouped into equal-width bins. In a calibrated model, of
-    the attributes given probability near 0.7, about 70% are derivable. The
-    calibration error is the average gap between the two, weighted by how
-    many predictions fall in each bin.
+    Predictions are grouped into equal-width bins. The calibration error is
+    the average gap between predicted and observed frequency, weighted by
+    how many predictions fall in each bin.
     """
     prob, label = prob.flatten(), label.flatten()
     index = (prob * bins).long().clamp(max=bins - 1)
@@ -139,7 +133,7 @@ def analyze(members: torch.Tensor, data, rounds: int) -> dict:
     """
     u = uncertainty(members)
     prob = u["probability"]
-    scored = data.start == 0  # starting attributes are given, so they are not scored
+    scored = data.start == 0  #starting attributes are not scored
     correct = (prob > 0.5) == (data.label > 0.5)
     member_correct = (members > 0.5) == (data.label > 0.5)
     loss = log_loss(prob, data.label)

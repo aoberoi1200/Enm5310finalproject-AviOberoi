@@ -1,8 +1,7 @@
 """Test the trained networks on dependency sets unlike their training data.
 
-Each shift changes one thing about the problems (longer left sides, more or
-fewer FDs, more or fewer attributes, or a hand-built shape such as one long
-chain) and leaves the rest as in training. Nothing is retrained.
+Each shift changes one thing about the problems and leaves the rest as in
+training. Nothing is retrained.
 
 Usage:
     python scripts/check_shifts.py
@@ -20,11 +19,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import torch  # noqa: E402
+import torch  #noqa: E402
 
-from fdclosure.armstrong import agree_table  # noqa: E402
-from fdclosure.evaluate import find_networks, predict_members, score  # noqa: E402
-from fdclosure.shifts import SHIFTS, sample  # noqa: E402
+from fdclosure.armstrong import agree_table  #noqa: E402
+from fdclosure.evaluate import find_networks, predict_members, score  #noqa: E402
+from fdclosure.shifts import SHIFTS, sample  #noqa: E402
 
 
 def main() -> None:

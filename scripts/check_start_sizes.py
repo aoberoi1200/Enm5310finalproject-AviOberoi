@@ -23,14 +23,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import torch  # noqa: E402
+import torch  #noqa: E402
 
-from fdclosure.armstrong import agree_table  # noqa: E402
-from fdclosure.dataset import load_jsonl  # noqa: E402
-from fdclosure.ensemble import available_seeds, member_probabilities  # noqa: E402
-from fdclosure.generate import with_start  # noqa: E402
-from fdclosure.model import collate  # noqa: E402
-from fdclosure.table_model import collate_tables, load_table_reader, predict_tables  # noqa: E402
+from fdclosure.armstrong import agree_table  #noqa: E402
+from fdclosure.dataset import load_jsonl  #noqa: E402
+from fdclosure.ensemble import available_seeds, member_probabilities  #noqa: E402
+from fdclosure.generate import with_start  #noqa: E402
+from fdclosure.model import collate  #noqa: E402
+from fdclosure.table_model import collate_tables, load_table_reader, predict_tables  #noqa: E402
 
 TRAINED_SIZES = (1, 2)
 KINDS = {"table": "table reader (sum)", "tablemax": "table reader (max)"}
@@ -67,7 +67,7 @@ def main() -> None:
     if max(args.sizes) >= n_attrs or min(args.sizes) < 1:
         sys.exit(f"--sizes must lie between 1 and {n_attrs - 1}")
 
-    # Which networks are there to test?
+    #Which networks are there to test?
     readers = {}
     for kind, kind_name in KINDS.items():
         for design, design_name in DESIGNS.items():

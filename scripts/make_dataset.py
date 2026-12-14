@@ -4,14 +4,13 @@ shortcut check.
 Usage:
     python scripts/make_dataset.py
     python scripts/make_dataset.py --per-depth 500 --max-depth 6 --seed 1
-    python scripts/make_dataset.py --min-fds 8 --max-fds 24     # varying size
+    python scripts/make_dataset.py --min-fds 8 --max-fds 24     #varying size
 
 Every instance has exactly 20 FDs by default, so depth is the only thing
 that separates shallow instances from deep ones.
 
 Writes data/train.jsonl, data/val.jsonl, data/test.jsonl and
-figures/depth_histogram.png. Every file holds every depth; the training
-cut-off K is applied when loading (fdclosure.dataset.load_jsonl).
+figures/depth_histogram.png. Every file holds every depth.
 """
 
 import argparse
@@ -24,8 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from fdclosure.dataset import balanced_pool, save_jsonl, split_pool  # noqa: E402
-from fdclosure.shortcuts import count_baselines  # noqa: E402
+from fdclosure.dataset import balanced_pool, save_jsonl, split_pool  #noqa: E402
+from fdclosure.shortcuts import count_baselines  #noqa: E402
 
 BLUE = "#257de0"
 TEXT = "#191919"

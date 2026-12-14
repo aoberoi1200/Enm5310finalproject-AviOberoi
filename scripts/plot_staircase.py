@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from fdclosure.plots import depth_grid, quiet_colorbar  # noqa: E402
+from fdclosure.plots import depth_grid, quiet_colorbar  #noqa: E402
 
 TITLES = {
     "mixed": "Trained on every depth",

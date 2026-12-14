@@ -10,9 +10,9 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from fdclosure import FD, closure_depths  # noqa: E402
-from fdclosure.generate import Instance, random_instance  # noqa: E402
-from fdclosure.model import ClosureNet, accuracy, collate, loss_fn  # noqa: E402
+from fdclosure import FD, closure_depths  #noqa: E402
+from fdclosure.generate import Instance, random_instance  #noqa: E402
+from fdclosure.model import ClosureNet, accuracy, collate, loss_fn  #noqa: E402
 
 
 def make(n_attrs, fds, start):
@@ -77,7 +77,7 @@ def test_relabelling_attributes_relabels_outputs():
     rng = random.Random(1)
     inst = random_instance(rng, n_attrs=10, n_fds=12)
     perm = list(range(10))
-    rng.shuffle(perm)  # attribute a is renamed perm[a]
+    rng.shuffle(perm)  #attribute a is renamed perm[a]
     renamed = make(
         10,
         [FD.of([perm[a] for a in fd.lhs], perm[fd.rhs]) for fd in inst.fds],
@@ -141,9 +141,9 @@ def test_untied_model_refuses_a_different_round_count(instances):
 
 
 def test_accuracy_ignores_start_attributes():
-    inst = make(3, [FD.of([0], 1)], [0])  # labels: 1, 1, 0; attribute 0 is the start
+    inst = make(3, [FD.of([0], 1)], [0])  #labels: 1, 1, 0; attribute 0 is the start
     batch = collate([inst])
-    # Wrong on the start attribute only: still 100% on the scored ones.
+    #Wrong on the start attribute only: still 100% on the scored ones.
     assert accuracy(torch.tensor([[-5.0, 5.0, -5.0]]), batch) == 1.0
     assert accuracy(torch.tensor([[5.0, -5.0, -5.0]]), batch) == 0.5
 
@@ -180,7 +180,7 @@ def test_fixpoint_stops_at_the_round_limit_or_when_stable(instances):
     batch = collate(instances)
     logits, rounds = model.run_to_fixpoint(batch, max_rounds=5, tolerance=0.0)
     assert logits.shape == (8, 10) and 1 <= rounds <= 5
-    # With a huge tolerance it stops after the first round.
+    #With a huge tolerance it stops after the first round.
     assert model.run_to_fixpoint(batch, tolerance=1.0)[1] == 1
-    # The logits it returns are those of a plain run with the same round count.
+    #The logits it returns are those of a plain run with the same round count.
     assert torch.allclose(logits, model(batch, rounds=rounds), atol=1e-6)

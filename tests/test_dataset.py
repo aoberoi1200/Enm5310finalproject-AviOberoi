@@ -57,7 +57,7 @@ def test_pool_labels_are_exact(pool):
 def test_raw_depths_count_every_sample(pool):
     instances, raw = pool
     assert sum(raw.values()) >= len(instances)
-    # Plain sampling is shallow-heavy: depth 0 is the most common outcome.
+    #Plain sampling is shallow-heavy: depth 0 is the most common outcome.
     assert raw.most_common(1)[0][0] == 0
 
 
@@ -104,8 +104,8 @@ def _instance(n_attrs, fds, start):
 
 
 def test_count_baselines_detect_a_planted_shortcut():
-    # Label is fully determined by whether any FD derives the attribute.
-    derivable = _instance(3, [FD.of([0], 1)], [0])  # 1 in closure, 2 not
+    #Label is fully determined by whether any FD derives the attribute.
+    derivable = _instance(3, [FD.of([0], 1)], [0])  #1 in closure, 2 not
     data = [derivable] * 20
     results = count_baselines(data, data)
     assert results["FDs deriving the attribute"] == 1.0
@@ -113,7 +113,7 @@ def test_count_baselines_detect_a_planted_shortcut():
 
 
 def test_count_baselines_ignore_start_attributes():
-    # Only attribute 1 is outside the start set, and it is never derivable.
+    #Only attribute 1 is outside the start set, and it is never derivable.
     inst = _instance(2, [FD.of([1], 0)], [0])
     results = count_baselines([inst], [inst])
     assert all(v == 1.0 for v in results.values())

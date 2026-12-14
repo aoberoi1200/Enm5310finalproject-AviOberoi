@@ -6,18 +6,16 @@ attribute depth:
 
   accuracy            of the averaged prediction, and its spread across copies
   probability         the averaged prediction itself
-  total uncertainty   how unsure the averaged prediction is (bits, 0 to 1)
-  disagreement        how much of that comes from the copies differing (bits)
+  total uncertainty   how unsure the averaged prediction is, in bits
+  disagreement        how much of that comes from the copies differing
   log loss            of the averaged prediction, and of a single copy
 
-It also asks two yes/no detection questions of each uncertainty measure,
-scored by AUROC (0.5 = useless, 1.0 = perfect):
+Each uncertainty measure is also scored by AUROC on two questions:
 
   beyond reach   does it pick out attributes deeper than the network's rounds?
   errors         does it pick out the attributes the ensemble gets wrong?
 
-and measures calibration: when the ensemble says 70%, is it right 70% of
-the time?
+Calibration is measured too.
 
 Usage:
     python scripts/analyze_ensemble.py
@@ -34,11 +32,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import torch  # noqa: E402
+import torch  #noqa: E402
 
-from fdclosure.dataset import load_jsonl  # noqa: E402
-from fdclosure.ensemble import analyze, available_seeds, member_probabilities, show  # noqa: E402
-from fdclosure.model import collate  # noqa: E402
+from fdclosure.dataset import load_jsonl  #noqa: E402
+from fdclosure.ensemble import analyze, available_seeds, member_probabilities, show  #noqa: E402
+from fdclosure.model import collate  #noqa: E402
 
 
 def main() -> None:

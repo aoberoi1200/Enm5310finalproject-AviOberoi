@@ -1,19 +1,16 @@
 """A network that answers closure questions by reading an Armstrong relation.
 
-The rule reader in model.py is handed the FDs and has to chain them, one
-round of message passing per derivation step. This network is handed the
-same FD set in a different form, its Armstrong relation (see armstrong.py),
-and uses a single round:
+The rule reader in model.py chains the FDs, one round of message passing
+per derivation step. This network reads the Armstrong relation built in
+armstrong.py and uses a single round:
 
   1. every row looks at all attributes: which are in the starting set, and
      which does the row contain;
   2. every row sends a message to every attribute;
   3. every attribute combines the messages it received into one logit.
 
-One round is enough in principle, because an attribute is in the closure
-exactly when no row contains the whole starting set and lacks the
-attribute. As in the rule reader, there are no attribute identities and no
-row identities, so reordering attributes or rows changes nothing.
+One round is enough because an attribute is in the closure exactly when
+no row contains the whole starting set and lacks the attribute.
 """
 
 from __future__ import annotations
@@ -35,7 +32,7 @@ from fdclosure.generate import Instance
 class TableBatch:
     """A batch of instances, each with its Armstrong relation.
 
-    B instances, N attributes, R rows (shorter tables are padded).
+    B instances, N attributes, R rows. Shorter tables are padded.
 
     start:    [B, N]     1 where the attribute is in the starting set
     table:    [B, R, N]  1 where the row contains the attribute
@@ -60,7 +57,7 @@ class TableBatch:
 def collate_tables(
     instances: Sequence[Instance], tables: Sequence[np.ndarray] | None = None
 ) -> TableBatch:
-    """Build each instance's Armstrong relation (unless given) and batch them."""
+    """Batch instances with their Armstrong relations, building any not given."""
     n_attrs = instances[0].n_attrs
     if any(i.n_attrs != n_attrs for i in instances):
         raise ValueError("all instances in a batch need the same number of attributes")
@@ -87,13 +84,10 @@ class TableReader(nn.Module):
     rounds = 1
 
     def __init__(self, hidden: int = 64, aggregate: str = "max") -> None:
-        """`aggregate` is how messages are combined: "sum" adds them up,
-        "max" keeps the largest value in each position. A sum counts how
-        many messages said something; a max only records whether any did.
-        The closure question is of the second kind ("does any row object?"),
-        and a network trained with sums stops being reliable once a count
-        goes past what it saw in training, for example with larger starting
-        sets. See scripts/check_start_sizes.py.
+        """`aggregate` is how messages are combined: "sum" adds them up and
+        "max" keeps the largest value in each position. A sum counts how many
+        messages said something. A max only records whether any did, which is
+        what the closure question asks.
         """
         super().__init__()
         if aggregate not in ("sum", "max"):
@@ -109,18 +103,15 @@ class TableReader(nn.Module):
     def forward(self, batch: TableBatch) -> torch.Tensor:
         """Return logits of shape [B, N]."""
         b, r, n = batch.table.shape
-        # 1. Each row sums over attributes what it sees in each cell:
-        #    (is the attribute in the starting set, does the row contain it).
+        #1. Each row sums over attributes what it sees in each cell.
         cells = torch.stack([batch.start[:, None, :].expand(b, r, n), batch.table], dim=-1)
-        seen = self.cell(cells)  # [B, R, N, H]
-        row = self.row(seen.sum(dim=2) if self.aggregate == "sum" else seen.amax(dim=2))  # [B, R, H]
-        # 2. Each row sends each attribute a message that depends on the
-        #    row's state and on whether the row contains that attribute.
+        seen = self.cell(cells)  #[B, R, N, H]
+        row = self.row(seen.sum(dim=2) if self.aggregate == "sum" else seen.amax(dim=2))  #[B, R, H]
+        #2. Each row sends a message to each attribute.
         pair = torch.cat([row[:, :, None, :].expand(b, r, n, -1), batch.table[..., None]], dim=-1)
         message = self.message(pair) * batch.row_mask[:, :, None, None]
-        # 3. Each attribute combines its messages. Padded rows sent zeros, which
-        #    change neither a sum nor a max (messages are never negative).
-        received = message.sum(dim=1) if self.aggregate == "sum" else message.amax(dim=1)  # [B, N, H]
+        #3. Each attribute combines its messages. Padded rows sent zeros.
+        received = message.sum(dim=1) if self.aggregate == "sum" else message.amax(dim=1)  #[B, N, H]
         return self.readout(torch.cat([received, batch.start[..., None]], dim=-1)).squeeze(-1)
 
 

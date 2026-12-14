@@ -1,12 +1,11 @@
 """Depth-balanced datasets of closure instances.
 
 Random rule sets are mostly shallow, so a plain sample has almost no deep
-instances. `balanced_pool` keeps sampling and accepts an instance only while
-its depth bucket still has room, which gives the same number of instances at
-every depth from 0 to `max_depth`.
+instances. `balanced_pool` keeps sampling and accepts an instance only
+while its depth still has room, which gives the same number of instances
+at every depth from 0 to `max_depth`.
 
-An instance's depth is its largest attribute depth: the number of rounds of
-forward chaining before nothing new is derived.
+An instance's depth is its largest attribute depth.
 """
 
 from __future__ import annotations
@@ -33,14 +32,12 @@ def balanced_pool(
 ) -> tuple[list[Instance], Counter]:
     """Sample `per_depth` distinct instances at each depth 0..max_depth.
 
-    Each instance has exactly the number of FDs drawn from `fds_range`; a
-    sample that comes up short because of duplicate FDs is discarded. With
-    the default range every instance has exactly 20 FDs, so shallow and deep
-    instances differ in depth and not in size.
+    A sample that comes up short because of duplicate FDs is discarded, so
+    with the default range every instance has exactly 20 FDs.
 
     Returns the pool and a Counter of the depths of every instance sampled
     along the way, which is the depth distribution of plain random sampling.
-    Instances deeper than `max_depth` are counted there but never kept.
+    Deeper instances are counted there but never kept.
     """
     quota = {d: per_depth for d in range(max_depth + 1)}
     remaining = per_depth * (max_depth + 1)
@@ -130,8 +127,7 @@ def save_jsonl(path: str | Path, instances: Iterable[Instance]) -> None:
 def load_jsonl(path: str | Path, max_depth: int | None = None) -> list[Instance]:
     """Load instances, keeping only those of depth <= `max_depth` if given.
 
-    Training on shallow problems is done with this filter: the files hold
-    every depth, and the cut-off K is chosen when loading.
+    The files hold every depth. The shallow design picks its cut-off here.
     """
     with Path(path).open() as f:
         instances = [from_record(json.loads(line)) for line in f if line.strip()]

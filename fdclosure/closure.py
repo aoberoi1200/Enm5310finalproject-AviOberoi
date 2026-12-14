@@ -1,14 +1,12 @@
 """Exact attribute closure under functional dependencies.
 
-Attributes are the integers 0 .. n-1. A functional dependency (FD) has a
-non-empty set of attributes on the left and a single attribute on the right;
-an FD with several attributes on the right is equivalent to one FD per
-right-hand attribute, so nothing is lost.
+Attributes are the integers 0 to n-1. An FD has a non-empty set of
+attributes on the left and a single attribute on the right.
 
-The closure X+ of a starting set X is everything derivable from X. It is
-computed by forward chaining: in each round, every FD whose whole left side
-is already derived adds its right side. The depth of an attribute is the
-round in which it first appears (0 for the attributes of X itself).
+The closure of a starting set X is everything derivable from X. Forward
+chaining computes it: in each round, every FD whose whole left side is
+already derived adds its right side. The depth of an attribute is the
+round in which it first appears, with depth 0 for X itself.
 """
 
 from __future__ import annotations
@@ -36,13 +34,12 @@ class FD:
 def closure_depths(fds: Iterable[FD], start: Iterable[int]) -> dict[int, int]:
     """Return {attribute: depth} for every attribute in the closure of `start`.
 
-    Depth 0 is the starting set. An attribute has depth t if round t of
+    The starting set has depth 0. An attribute has depth t if round t of
     forward chaining is the first to derive it. Attributes outside the
     closure are absent from the result.
 
-    All FDs in a round fire on the set as it stood at the start of that
-    round, so depth is the length of the shortest derivation, counted in
-    rounds.
+    Every FD in a round fires on the set as it stood when the round began,
+    so depth is the length of the shortest derivation in rounds.
     """
     fds = list(fds)
     depth = {a: 0 for a in start}

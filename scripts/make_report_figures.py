@@ -3,10 +3,9 @@
     python scripts/make_report_figures.py
 
 Reads results/ensemble_test.json, tablemax_test.json, start_sizes_test.json
-and shifts.json, which the analysis scripts write, and draws the depth
-distribution of random instances afresh from the generator (seeded). Writes
-PNG figures to report/figures/ and LaTeX tables to report/tables/. Needs
-matplotlib, not torch.
+and shifts.json, and redraws the depth distribution of random instances
+from the generator. Writes PNG figures to report/figures/ and LaTeX tables
+to report/tables/. Needs matplotlib, not torch.
 """
 
 from __future__ import annotations
@@ -22,26 +21,26 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
+import matplotlib.pyplot as plt  #noqa: E402
+import numpy as np  #noqa: E402
+from matplotlib.lines import Line2D  #noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from fdclosure.generate import random_instance  # noqa: E402
+from fdclosure.generate import random_instance  #noqa: E402
 
-TEXT_WIDTH = 6.5  # inches: the report's text width (11 pt article, 1 in margins)
+TEXT_WIDTH = 6.5  #the report's text width in inches
 DEPTHS = [str(d) for d in range(1, 9)]
 GREY = "#6b6b6b"
-DESIGN_COLORS = {"mixed": "#1f5fa8", "shallow": "#d17a00"}  # blue / orange, colour-blind safe
+DESIGN_COLORS = {"mixed": "#1f5fa8", "shallow": "#d17a00"}  #blue / orange, colour-blind safe
 DESIGN_NAMES = {"mixed": "trained on every depth", "shallow": "trained shallow"}
 
 
-# --------------------------------------------------------------------------- style
+#style
 
 def style() -> None:
-    """Three text sizes (9 / 8 / 7 pt), open frame, outward ticks, 400 dpi."""
+    """Text at 9, 8 and 7 pt, open frame, outward ticks, 400 dpi."""
     plt.rcParams.update({
         "font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9,
         "legend.fontsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
@@ -58,14 +57,13 @@ def load(results: Path) -> dict:
     return {n: json.loads((results / f"{n}.json").read_text()) for n in names}
 
 
-# --------------------------------------------------------------------------- data
+#data
 
 def depth_distribution(samples: int = 20000, seed: int = 0) -> tuple[Counter, int]:
     """Depths of plain random instances, drawn as the dataset generator draws them.
 
-    16 attributes, 20 distinct FDs (a sample with a duplicate FD is dropped,
-    as in fdclosure.dataset.balanced_pool), left sides of 1 or 2 attributes,
-    starting sets of 1 or 2 attributes.
+    16 attributes, 20 distinct FDs, left sides and starting sets of 1 or 2
+    attributes. A sample with a duplicate FD is dropped.
     """
     rng = random.Random(seed)
     depths: Counter = Counter()
@@ -80,7 +78,7 @@ def depth_distribution(samples: int = 20000, seed: int = 0) -> tuple[Counter, in
 
 
 def accuracy_grid(res: dict, design: str) -> np.ndarray:
-    """Accuracy (%) of rule readers K = 1..8 and the max table reader, by depth."""
+    """Percent accuracy of rule readers K = 1..8 and the max table reader, by depth."""
     rows = []
     for k in range(1, 9):
         bd = res["ensemble_test"]["designs"][design][str(k)]["by_depth"]
@@ -90,7 +88,7 @@ def accuracy_grid(res: dict, design: str) -> np.ndarray:
     return np.array(rows)
 
 
-# --------------------------------------------------------------------------- figures
+#figures
 
 def fig_depths(res: dict, samples: int = 20000) -> tuple[plt.Figure, dict]:
     counts, n = depth_distribution(samples)
@@ -113,8 +111,8 @@ def fig_depths(res: dict, samples: int = 20000) -> tuple[plt.Figure, dict]:
 def fig_accuracy(res: dict) -> plt.Figure:
     fig, axes = plt.subplots(1, 2, figsize=(TEXT_WIDTH, 3.0), sharey=True,
                              gridspec_kw={"wspace": 0.06})
-    xe = np.r_[np.arange(9), 8.3, 9.3]          # depth 1..8, gap, "not derivable"
-    ye = np.r_[np.arange(9), 8.3, 9.3]          # K = 1..8, gap, table reader
+    xe = np.r_[np.arange(9), 8.3, 9.3]          #depth 1..8, gap, "not derivable"
+    ye = np.r_[np.arange(9), 8.3, 9.3]          #K = 1..8, gap, table reader
     xc = np.r_[np.arange(8) + 0.5, 8.8]
     yc = np.r_[np.arange(8) + 0.5, 8.8]
     cmap = plt.get_cmap("Blues").copy()
@@ -218,14 +216,14 @@ def fig_calibration(res: dict, k: int = 3) -> plt.Figure:
     return fig
 
 
-# --------------------------------------------------------------------------- tables
+#tables
 
 def pct(x: float) -> str:
     return f"{100 * x:.1f}"
 
 
 def two_figures(x: float) -> str:
-    """x to two significant figures, written out (0.00017, 0.070)."""
+    """x to two significant figures, written out in full, as in 0.00017."""
     if x <= 0:
         return "0"
     return f"{x:.{max(0, 1 - math.floor(math.log10(x)))}f}"
@@ -293,7 +291,7 @@ def table_shifts(res: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-# --------------------------------------------------------------------------- main
+#main
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])

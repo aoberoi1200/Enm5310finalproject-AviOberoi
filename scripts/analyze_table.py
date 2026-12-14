@@ -1,15 +1,15 @@
 """Score the table-reader ensembles on the test problems.
 
-Reports the same numbers as scripts/analyze_ensemble.py (accuracy, total
-uncertainty, disagreement and log loss at every attribute depth), plus the
-size of the Armstrong relations the network reads.
+Reports the same numbers as scripts/analyze_ensemble.py at every attribute
+depth, plus the size of the Armstrong relations the network reads.
 
 Usage:
     python scripts/analyze_table.py
     python scripts/analyze_table.py --split val
-    python scripts/analyze_table.py --aggregate sum     # the sum-aggregation variant
+    python scripts/analyze_table.py --aggregate sum     #the sum-aggregation variant
 
-Writes results/tablemax_<split>.json (table_<split>.json for sum). Next: python scripts/plot_readers.py
+Writes results/tablemax_<split>.json, or table_<split>.json for sum.
+Next: python scripts/plot_readers.py
 """
 
 import argparse
@@ -20,12 +20,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import torch  # noqa: E402
+import torch  #noqa: E402
 
-from fdclosure.dataset import load_jsonl  # noqa: E402
-from fdclosure.ensemble import analyze, show  # noqa: E402
-from fdclosure.table_model import collate_tables, load_table_reader, predict_tables  # noqa: E402
-from fdclosure.train_table import SHALLOW_DEPTH  # noqa: E402
+from fdclosure.dataset import load_jsonl  #noqa: E402
+from fdclosure.ensemble import analyze, show  #noqa: E402
+from fdclosure.table_model import collate_tables, load_table_reader, predict_tables  #noqa: E402
+from fdclosure.train_table import SHALLOW_DEPTH  #noqa: E402
 
 TITLES = {
     "mixed": "table reader, trained on every depth",
@@ -53,7 +53,7 @@ def main() -> None:
     data = collate_tables(instances)
     print(f"{len(instances):,} {args.split} problems")
 
-    # How big are the tables, next to the 20 FDs they replace?
+    #How big are the tables?
     rows = data.row_mask.sum(dim=1)
     problem_depth = data.depth.max(dim=1).values
     sizes = {}
@@ -74,7 +74,7 @@ def main() -> None:
             print(f"\n{TITLES[design]}: found {len(folders)} copies, need at least 2. Skipping.")
             continue
         members = torch.stack([predict_tables(load_table_reader(f.parent), data) for f in folders])
-        # A table reader has no depth beyond its reach, so nothing counts as "beyond".
+        #A table reader has no depth beyond its reach.
         result = analyze(members, data, rounds=deepest)
         result["seeds"] = [int(f.parent.name.rsplit("seed", 1)[1]) for f in folders]
         results["designs"][design] = result

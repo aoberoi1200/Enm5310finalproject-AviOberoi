@@ -1,8 +1,7 @@
 """Random closure instances.
 
-This is the plain generator. It samples rule sets uniformly at random, which
-gives mostly shallow instances; balancing by depth is a separate step built
-on top of it.
+Rule sets are sampled uniformly at random, which gives mostly shallow
+instances. Balancing by depth happens in dataset.py.
 """
 
 from __future__ import annotations

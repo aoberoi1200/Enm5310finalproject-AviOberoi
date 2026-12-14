@@ -31,12 +31,12 @@ def test_closure_table_matches_forward_chaining():
 
 def test_no_fds_means_every_set_is_closed():
     assert len(closed_sets([], 4)) == 16
-    # The meet-irreducible ones are the four sets missing exactly one attribute.
+    #The meet-irreducible ones are the four sets missing exactly one attribute.
     assert sorted(meet_irreducibles([], 4).tolist()) == sorted(15 ^ (1 << a) for a in range(4))
 
 
 def test_a_chain_of_fds():
-    # A -> B -> C: the closed sets are {}, C, BC, ABC.
+    #A -> B -> C: the closed sets are {}, C, BC, ABC.
     fds = [FD.of([0], 1), FD.of([1], 2)]
     assert closed_sets(fds, 3).tolist() == [0b000, 0b100, 0b110, 0b111]
     assert meet_irreducibles(fds, 3).tolist() == [0b000, 0b100, 0b110]

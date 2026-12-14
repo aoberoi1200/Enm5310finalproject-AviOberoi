@@ -1,12 +1,12 @@
 """Train one network for each number of rounds, for one or both designs.
 
 Usage:
-    python scripts/sweep.py                         # both designs, rounds 1-8
+    python scripts/sweep.py                         #both designs, rounds 1-8
     python scripts/sweep.py --designs mixed
     python scripts/sweep.py --rounds 1 2 3 4 --seeds 1
-    python scripts/sweep.py --seeds 1 2 3 4          # four more copies of every network
-    python scripts/sweep.py --looped --rounds 3      # looped networks
-    python scripts/sweep.py --threads 2 --jobs 3     # 3 runs at once, 2 threads each
+    python scripts/sweep.py --seeds 1 2 3 4          #four more copies of every network
+    python scripts/sweep.py --looped --rounds 3      #looped networks
+    python scripts/sweep.py --threads 2 --jobs 3     #3 runs at once, 2 threads each
 
 Run scripts/benchmark.py first to find the fastest --threads for this machine.
 
@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from fdclosure.train import TrainConfig, save_run, train  # noqa: E402
+from fdclosure.train import TrainConfig, save_run, train  #noqa: E402
 
 
 def run_one(job):
@@ -39,7 +39,7 @@ def run_one(job):
     return config.name, record["val_accuracy_within_reach"], record["best_epoch"], time.time() - started
 
 
-BAR = 0.98  # a network can reach 100% within its rounds; below this it is undertrained
+BAR = 0.98  #a network can reach 100% within its rounds; below this it is undertrained
 
 
 def main() -> None:
@@ -50,7 +50,7 @@ def main() -> None:
     p.add_argument("--epochs", type=int, default=40)
     p.add_argument("--redo", action="store_true", help="retrain runs that already exist")
     p.add_argument("--looped", action="store_true", help="train looped networks")
-    p.add_argument("--threads", type=int, default=0, help="CPU threads per run (0 = PyTorch default)")
+    p.add_argument("--threads", type=int, default=0, help="CPU threads per run, 0 for the PyTorch default")
     p.add_argument("--jobs", type=int, default=1, help="runs to train at the same time")
     p.add_argument("--data", type=Path, default=ROOT / "data")
     p.add_argument("--out", type=Path, default=ROOT / "runs")

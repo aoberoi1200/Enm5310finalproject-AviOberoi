@@ -4,8 +4,7 @@ One grid per design. The upper rows are the rule readers with K = 1 to 8
 rounds; the bottom row is the table reader, which has one round. Each cell
 is the accuracy of the five-copy ensemble at one attribute depth.
 
-Reads results/ensemble_<split>.json (scripts/analyze_ensemble.py) and
-results/tablemax_<split>.json (scripts/analyze_table.py).
+Reads results/ensemble_<split>.json and results/tablemax_<split>.json.
 
 Usage:
     python scripts/plot_readers.py
@@ -20,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from fdclosure.plots import MUTED, TEXT, depth_grid, quiet_colorbar  # noqa: E402
+from fdclosure.plots import MUTED, TEXT, depth_grid, quiet_colorbar  #noqa: E402
 
 TITLES = {
     "mixed": "Trained on every depth",
@@ -31,7 +30,7 @@ VALUES = {
     "total": ("Mean total uncertainty (bits)", 1, 2),
     "disagreement": ("Mean disagreement between copies (bits)", 1, 2),
 }
-TABLE = 10_000  # row key for the table reader; sorts below every K
+TABLE = 10_000  #row key for the table reader; sorts below every K
 
 
 def main() -> None:
@@ -73,7 +72,7 @@ def main() -> None:
         image = depth_grid(ax, rows, args.value, scale=scale, top=scale, digits=digits,
                            title=TITLES[design], row_names=names, no_reach=[TABLE])
         ax.set_ylabel("")
-        # Set the table reader apart from the rule readers above it.
+        #Set the table reader apart from the rule readers above it.
         ax.axhline(len(rows) - 1.5, color="white", linewidth=5)
     quiet_colorbar(fig, image, axes[0].tolist(), label)
 

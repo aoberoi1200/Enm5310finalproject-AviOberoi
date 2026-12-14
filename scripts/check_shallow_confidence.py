@@ -2,12 +2,10 @@
 
     python scripts/check_shallow_confidence.py
 
-For every K-round rule reader trained on depth <= K, looks at each test
-attribute of depth > K one at a time and records the largest probability any
-single copy gives it, and the largest total uncertainty and disagreement of
-the five-copy ensemble. The per-depth averages are in
-results/ensemble_test.json; this script backs the report's per-attribute
-statement. Writes results/shallow_beyond_reach.json.
+For every K-round rule reader trained on depth <= K, takes each test
+attribute of depth > K and records the largest probability any single
+copy gives it, and the largest total uncertainty and disagreement of the
+five-copy ensemble. Writes results/shallow_beyond_reach.json.
 """
 
 from __future__ import annotations
@@ -22,9 +20,9 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from fdclosure.dataset import load_jsonl  # noqa: E402
-from fdclosure.ensemble import available_seeds, member_probabilities, uncertainty  # noqa: E402
-from fdclosure.model import collate  # noqa: E402
+from fdclosure.dataset import load_jsonl  #noqa: E402
+from fdclosure.ensemble import available_seeds, member_probabilities, uncertainty  #noqa: E402
+from fdclosure.model import collate  #noqa: E402
 
 
 def main() -> None:

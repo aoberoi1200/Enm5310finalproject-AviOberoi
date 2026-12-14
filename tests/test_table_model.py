@@ -26,7 +26,7 @@ def test_collate_pads_tables_and_copies_labels():
     assert data.table.shape[0] == len(insts) and data.table.shape[2] == 8
     for i, inst in enumerate(insts):
         rows = int(data.row_mask[i].sum())
-        assert data.table[i, rows:].sum() == 0  # padding is empty
+        assert data.table[i, rows:].sum() == 0  #padding is empty
         assert set(torch.nonzero(data.label[i]).flatten().tolist()) == set(inst.closure)
         assert set(torch.nonzero(data.start[i]).flatten().tolist()) == set(inst.start)
 
@@ -69,18 +69,18 @@ def test_one_round_can_represent_the_exact_answer(aggregate):
     with torch.no_grad():
         for p in model.parameters():
             p.zero_()
-        # cell: fires (value 1) when an attribute is in the start set and missing from the row.
+        #cell: fires when an attribute is in the start set and missing from the row.
         model.cell[0].weight[0] = torch.tensor([1.0, -1.0]); model.cell[0].bias[0] = 0.0
-        # row: state[0] = 1 when no such attribute exists, i.e. the row contains the start set.
+        #row: state[0] = 1 when the row contains the start set.
         model.row[0].weight[0, 0] = -1.0; model.row[0].bias[0] = 1.0
         model.row[2].weight[0, 0] = 1.0
-        # message: fires when the row contains the start set and lacks this attribute.
+        #message: fires when the row contains the start set and lacks this attribute.
         model.message[0].weight[0, 0] = 1.0; model.message[0].weight[0, 4] = -1.0
-        # readout: derivable unless some row objected; start attributes are always in.
+        #readout: derivable unless some row objected; start attributes are always in.
         model.readout[0].weight[0, 0] = 1.0
         model.readout[2].weight[0, 0] = -20.0; model.readout[2].bias[0] = 10.0
 
-    # A chain of depth 7, far deeper than one round of rule reading could follow.
+    #A chain of depth 7, far deeper than one round of rule reading could follow.
     fds = [FD.of([i], i + 1) for i in range(7)]
     chain = Instance(8, tuple(fds), frozenset([0]), closure_depths(fds, [0]))
     insts = some_instances(40, seed=5) + [chain]
@@ -89,7 +89,7 @@ def test_one_round_can_represent_the_exact_answer(aggregate):
     assert ((prob > 0.5).float() == data.label).all()
     assert data.depth.max() == 7
 
-    # The same weights stay exact for starting sets of any size.
+    #The same weights stay exact for starting sets of any size.
     rng = random.Random(9)
     wide = [with_start(i, rng.sample(range(8), rng.randint(3, 7))) for i in insts]
     wide_data = collate_tables(wide)
@@ -101,7 +101,7 @@ def test_training_learns_and_saved_runs_load_back(tmp_path):
     before = loss_fn(TableReader(hidden=32)(val), val).item()
     config = TableConfig(epochs=20, hidden=32, lr=5e-3)
     model, record = train_table(config, train, val, log=lambda _: None)
-    # A loose bar on purpose: the point is that the loss falls, not by how much.
+    #A loose bar on purpose: the loss only has to fall.
     assert record["history"][-1]["train_loss"] < 0.9 * before
     assert record["reader"] == "table" and 1 <= record["best_epoch"] <= 20
     assert set(record["val_by_depth"]) == set(by_depth(predict_tables(model, val), val))

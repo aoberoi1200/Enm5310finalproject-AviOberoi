@@ -70,27 +70,27 @@ Requires Python 3.10 or newer.
 
 ```
 pip install -r requirements.txt
-python scripts/show_examples.py      # print small instances with their closures
-python scripts/make_dataset.py       # build the depth-balanced dataset (about a minute)
-python scripts/overfit_check.py      # sanity check: the network memorizes 32 problems
-python scripts/train.py --rounds 3                    # train on every depth
-python scripts/train.py --rounds 3 --design shallow   # train on depth <= 3 only
-python scripts/benchmark.py          # find the fastest thread count for this machine
-python scripts/sweep.py              # train rounds 1-8 for both designs
-python scripts/train.py --rounds 3 --design shallow --looped   # looped network
-python scripts/plot_staircase.py     # Figure 1: accuracy by depth for every network
-python scripts/sweep.py --seeds 1 2 3 4               # four more copies of every network
-python scripts/analyze_ensemble.py   # score the five-copy ensembles on the test problems
-python scripts/plot_uncertainty.py   # Figures 2-3: uncertainty by depth, calibration
-python scripts/train_table.py        # train the one-round table reader, five copies
-python scripts/analyze_table.py      # score the table reader on the test problems
-python scripts/plot_readers.py       # Figure 4: reading rules against reading a table
-python scripts/check_start_sizes.py  # ask about starting sets larger than any seen in training
-python scripts/check_shifts.py       # test on dependency sets unlike the training data
-python scripts/check_shallow_confidence.py  # per-attribute confidence of shallow-trained readers beyond reach
-python scripts/check_reach_and_rounds.py   # train/test dependency-set overlap, accuracy by depth on shifted sets, looped reader's rounds
-python scripts/make_report_figures.py  # rebuild the report's figures and tables from results/
-python -m pytest                     # run the tests
+python scripts/show_examples.py      #print small instances with their closures
+python scripts/make_dataset.py       #build the depth-balanced dataset, about a minute
+python scripts/overfit_check.py      #sanity check: the network memorizes 32 problems
+python scripts/train.py --rounds 3                    #train on every depth
+python scripts/train.py --rounds 3 --design shallow   #train on depth <= 3 only
+python scripts/benchmark.py          #find the fastest thread count for this machine
+python scripts/sweep.py              #train rounds 1-8 for both designs
+python scripts/train.py --rounds 3 --design shallow --looped   #looped network
+python scripts/plot_staircase.py     #Figure 1: accuracy by depth for every network
+python scripts/sweep.py --seeds 1 2 3 4               #four more copies of every network
+python scripts/analyze_ensemble.py   #score the five-copy ensembles on the test problems
+python scripts/plot_uncertainty.py   #Figures 2-3: uncertainty by depth, calibration
+python scripts/train_table.py        #train the one-round table reader, five copies
+python scripts/analyze_table.py      #score the table reader on the test problems
+python scripts/plot_readers.py       #Figure 4: reading rules against reading a table
+python scripts/check_start_sizes.py  #ask about starting sets larger than any seen in training
+python scripts/check_shifts.py       #test on dependency sets unlike the training data
+python scripts/check_shallow_confidence.py  #per-attribute confidence of shallow-trained readers beyond reach
+python scripts/check_reach_and_rounds.py   #train/test dependency-set overlap, accuracy by depth on shifted sets, looped reader's rounds
+python scripts/make_report_figures.py  #rebuild the report's figures and tables from results/
+python -m pytest                     #run the tests
 ```
 
 The files in `results/` are committed, so `make_report_figures.py` rebuilds every figure and table in `report/` from a fresh clone, without torch and without retraining.

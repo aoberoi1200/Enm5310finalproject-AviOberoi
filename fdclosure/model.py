@@ -7,14 +7,12 @@ One round of message passing mirrors one round of forward chaining:
   2. every FD sends a message to the attribute on its right side,
   3. every attribute updates its state from the messages it received.
 
-After the last round each attribute's state is turned into one number, the
-logit of the probability that the attribute is in the closure.
+After the last round each attribute's state becomes one logit.
 
-Information moves one FD per round and only in the direction left side ->
-right side. So after K rounds an attribute's output depends only on what
-lies within K rule applications of it. The network uses no attribute
-identities and no statistics shared across nodes, so relabelling the
-attributes relabels the outputs and changes nothing else.
+Information moves one FD per round, from left side to right side. So
+after K rounds an attribute's output depends only on what lies within K
+rule applications of it. The network uses no attribute identities, so
+relabelling the attributes only relabels the outputs.
 """
 
 from __future__ import annotations
@@ -32,7 +30,7 @@ from fdclosure.generate import Instance
 class Batch:
     """A batch of instances as dense tensors.
 
-    B instances, N attributes, M FDs (instances with fewer FDs are padded).
+    B instances, N attributes, M FDs. Instances with fewer FDs are padded.
 
     start:   [B, N]     1 where the attribute is in the starting set
     lhs:     [B, M, N]  1 where the attribute is on the FD's left side
@@ -89,12 +87,12 @@ class Round(nn.Module):
 
     def forward(self, h: torch.Tensor, batch: Batch) -> torch.Tensor:
         b, n, hidden = h.shape
-        # 1. Each FD sums the transformed states of its left-side attributes.
-        gathered = batch.lhs @ self.premise(h)  # [B, M, H]
-        # 2. Each FD turns that into a message; padded FDs send nothing.
+        #1. Each FD sums the transformed states of its left-side attributes.
+        gathered = batch.lhs @ self.premise(h)  #[B, M, H]
+        #2. Each FD turns that into a message; padded FDs send nothing.
         message = self.fire(gathered) * batch.fd_mask.unsqueeze(-1)
-        # 3. Each attribute sums the messages from FDs that derive it.
-        received = batch.rhs.transpose(1, 2) @ message  # [B, N, H]
+        #3. Each attribute sums the messages from FDs that derive it.
+        received = batch.rhs.transpose(1, 2) @ message  #[B, N, H]
         updated = self.update(received.reshape(b * n, hidden), h.reshape(b * n, hidden))
         return updated.reshape(b, n, hidden)
 
@@ -102,9 +100,9 @@ class Round(nn.Module):
 class ClosureNet(nn.Module):
     """K rounds of message passing, then a per-attribute logit.
 
-    tied=False: each round has its own weights (the fixed K-round model).
-    tied=True:  one set of weights is reused every round (the looped model),
-                so the number of rounds can be changed at call time.
+    tied=False: each round has its own weights.
+    tied=True:  one set of weights is reused every round, so the number of
+                rounds can be changed at call time. This is the looped model.
     """
 
     def __init__(self, rounds: int, hidden: int = 64, tied: bool = False) -> None:
@@ -113,7 +111,7 @@ class ClosureNet(nn.Module):
             raise ValueError("rounds must be >= 0")
         self.rounds = rounds
         self.tied = tied
-        self.embed = nn.Embedding(2, hidden)  # not in start set / in start set
+        self.embed = nn.Embedding(2, hidden)  #not in start set / in start set
         self.layers = nn.ModuleList(Round(hidden) for _ in range(1 if tied else rounds))
         self.readout = nn.Linear(hidden, 1)
 
@@ -161,11 +159,7 @@ def loss_fn(logits: torch.Tensor, batch: Batch) -> torch.Tensor:
 
 @torch.no_grad()
 def accuracy(logits: torch.Tensor, batch: Batch) -> float:
-    """Share of correct predictions on attributes outside the starting set.
-
-    Attributes in the starting set are in the closure by definition, so
-    they are left out of the score.
-    """
+    """Share of correct predictions on attributes outside the starting set."""
     scored = batch.start == 0
     correct = (logits > 0) == (batch.label > 0.5)
     return (correct & scored).sum().item() / scored.sum().item()

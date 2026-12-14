@@ -34,7 +34,7 @@ def depth_grid(ax, runs: dict[int, dict], value: str, scale: float = 1.0,
 
     for r, row in enumerate(shown):
         for c, v in enumerate(row):
-            if v == v:  # not NaN
+            if v == v:  #not NaN
                 ax.text(c, r, f"{v:.{digits}f}", ha="center", va="center", fontsize=8,
                         color="white" if v > 0.55 * top else TEXT)
 

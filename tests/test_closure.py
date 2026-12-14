@@ -35,13 +35,13 @@ def test_conjunction_needs_every_left_attribute():
 
 
 def test_depth_is_shortest_derivation():
-    # D is reachable by a 3-step chain and by a 1-step rule; depth is 1.
+    #D is reachable by a 3-step chain and by a 1-step rule; depth is 1.
     fds = [FD.of([A], B), FD.of([B], C), FD.of([C], D), FD.of([A], D)]
     assert closure_depths(fds, [A])[D] == 1
 
 
 def test_depth_of_conjunction_is_one_more_than_its_deepest_premise():
-    # B at depth 1, C at depth 2, so BC -> D fires in round 3.
+    #B at depth 1, C at depth 2, so BC -> D fires in round 3.
     fds = [FD.of([A], B), FD.of([B], C), FD.of([B, C], D)]
     assert closure_depths(fds, [A]) == {A: 0, B: 1, C: 2, D: 3}
 
@@ -103,13 +103,13 @@ def test_matches_counter_based_closure():
 def test_closure_properties():
     for inst in random_instances(2000, seed=2):
         result = inst.closure
-        # Contains the starting set.
+        #Contains the starting set.
         assert inst.start <= result
-        # Closed: no FD can add anything more.
+        #Closed: no FD can add anything more.
         for fd in inst.fds:
             if fd.lhs <= result:
                 assert fd.rhs in result
-        # Idempotent: the closure of the closure is itself.
+        #Idempotent: the closure of the closure is itself.
         assert closure(inst.fds, result) == result
 
 
@@ -119,8 +119,8 @@ def test_depths_satisfy_their_recurrence():
             if a in inst.start:
                 assert d == 0
                 continue
-            # Depth is 1 + the deepest premise, minimized over the FDs that
-            # derive this attribute and whose premises are all derivable.
+            #Depth is 1 + the deepest premise, minimized over the FDs that
+            #derive this attribute and whose premises are all derivable.
             candidates = [
                 1 + max(inst.depths[p] for p in fd.lhs)
                 for fd in inst.fds

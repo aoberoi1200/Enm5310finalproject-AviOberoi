@@ -5,14 +5,12 @@ Two designs share this code:
   mixed    train on problems of every depth
   shallow  train only on problems whose depth is at most the number of rounds
 
-A looped model (tied=True) reuses one round's weights. During training each
-batch runs a random number of rounds between `rounds` and twice that, so
-the model learns that extra rounds must leave a finished answer alone. When
-scored, it repeats the round until its predictions stop changing.
+A looped model reuses one round's weights. Each training batch runs a
+random number of rounds between `rounds` and twice that. When scored, the
+model repeats the round until its predictions stop changing.
 
 Evaluation always uses problems of every depth and reports each attribute
-by its own depth, so a model's behaviour at and beyond its round count can
-be read off directly.
+by its own depth.
 """
 
 from __future__ import annotations
@@ -35,13 +33,13 @@ ROOT = Path(__file__).resolve().parent.parent
 @dataclass
 class TrainConfig:
     rounds: int
-    design: str = "mixed"  # "mixed" or "shallow"
+    design: str = "mixed"  #"mixed" or "shallow"
     tied: bool = False
     hidden: int = 64
     epochs: int = 40
     batch_size: int = 64
     lr: float = 1e-3
-    grad_clip: float = 1.0  # largest allowed gradient norm per step; 0 turns it off
+    grad_clip: float = 1.0  #largest allowed gradient norm per step; 0 turns it off
     seed: int = 0
     data_dir: str = str(ROOT / "data")
 
@@ -123,15 +121,12 @@ def train(
     """Train one model. Returns it with a record of the run.
 
     The model returned is the one from the epoch with the lowest validation
-    loss, not necessarily the last epoch. Training can sit on a plateau and
-    then improve abruptly, and it can also get worse late on, so the last
-    epoch is not a safe choice.
+    loss, which is not always the last epoch.
     """
     torch.manual_seed(config.seed)
     train_instances, val_instances = load_training_data(config)
     train_data, val_data = collate(train_instances), collate(val_instances)
-    # In the shallow design, validation loss is tracked on the same depths
-    # the model trains on; the per-depth table still covers every depth.
+    #The shallow design tracks validation loss on its training depths only.
     if config.design == "shallow":
         shallow_val = collate([i for i in val_instances if i.max_depth <= config.rounds])
     else:

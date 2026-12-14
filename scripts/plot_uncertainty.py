@@ -20,13 +20,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from fdclosure.plots import BLUES, MUTED, TEXT, depth_grid, quiet_colorbar  # noqa: E402
+from fdclosure.plots import BLUES, MUTED, TEXT, depth_grid, quiet_colorbar  #noqa: E402
 
 DESIGNS = {
     "mixed": "Trained on every depth",
     "shallow": "Trained on depth ≤ rounds only",
 }
-MIN_BIN = 30  # fewest predictions a bin needs to be drawn
+MIN_BIN = 30  #fewest predictions a bin needs to be drawn
 MEASURES = {
     "total": "Total uncertainty",
     "disagreement": "Disagreement between copies",
@@ -54,8 +54,7 @@ def main() -> None:
 
     args.out.mkdir(parents=True, exist_ok=True)
 
-    # Figure 2. Every panel shares one colour scale, 0 to 1 bit, so a pale
-    # panel means the measure really is near zero there.
+    #Figure 2. Every panel shares one colour scale, 0 to 1 bit.
     fig, axes = plt.subplots(
         len(MEASURES), len(designs), figsize=(6.4 * len(designs), 4.4 * len(MEASURES)),
         squeeze=False, constrained_layout=True,
@@ -71,8 +70,8 @@ def main() -> None:
     plt.close(fig)
     print(f"Wrote {out}")
 
-    # Figure 3. One colour per number of rounds, light to dark. Marker area
-    # follows how many predictions fall in the bin.
+    #Figure 3. One colour per number of rounds, light to dark. Marker area
+    #follows how many predictions fall in the bin.
     shade = LinearSegmentedColormap.from_list("rounds", ["#9cc4f2", BLUES[1], BLUES[2]])
     fig, axes = plt.subplots(1, len(designs), figsize=(5.2 * len(designs), 4.8),
                              squeeze=False, constrained_layout=True)
@@ -82,11 +81,10 @@ def main() -> None:
                 ha="center", va="center", rotation_mode="anchor")
         ensembles = sorted(results[design].items(), key=lambda kv: int(kv[0]))
         for i, (k, r) in enumerate(ensembles):
-            # Bins holding only a handful of predictions are too noisy to draw.
+            #Bins holding only a handful of predictions are too noisy to draw.
             bins = [b for b in r["reliability"]["bins"] if b["count"] >= MIN_BIN]
             colour = shade(i / max(1, len(ensembles) - 1))
-            # Join only neighbouring bins, so a line never crosses a stretch
-            # of probabilities the ensemble did not use.
+            #Join only neighbouring bins.
             for left, right in zip(bins, bins[1:]):
                 if abs(left["high"] - right["low"]) < 1e-9:
                     ax.plot([left["predicted"], right["predicted"]],

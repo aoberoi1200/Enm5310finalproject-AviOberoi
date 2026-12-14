@@ -30,7 +30,7 @@ def test_each_shift_changes_what_it_says():
     assert all(len(q.fds) == 40 for q in sample("40 FDs", 30))
     assert all(q.n_attrs == 12 for q in sample("12 attributes", 30))
     assert all(q.n_attrs == 20 for q in sample("20 attributes", 5))
-    # Random shifts skip problems in which nothing is derivable.
+    #Random shifts skip problems in which nothing is derivable.
     assert all(q.max_depth >= 1 for q in sample("10 FDs", 30))
 
 
@@ -38,7 +38,7 @@ def test_chain_and_cycle_reach_depth_15():
     rng = random.Random(0)
     chains = [chain(rng) for _ in range(200)]
     assert max(q.max_depth for q in chains) == 15
-    assert all(len(q.closure) == q.max_depth + 1 for q in chains)  # one new attribute per round
+    assert all(len(q.closure) == q.max_depth + 1 for q in chains)  #one new attribute per round
     rings = [cycle(rng) for _ in range(20)]
     assert all(q.max_depth == 15 and len(q.closure) == 16 for q in rings)
 
@@ -51,7 +51,7 @@ def test_merge_needs_both_chains():
         if len(q.start) == 2:
             assert q.max_depth == 8 and len(q.closure) == 16
         else:
-            assert q.max_depth == 6 and len(q.closure) == 7  # one chain only
+            assert q.max_depth == 6 and len(q.closure) == 7  #one chain only
         depths.add(q.max_depth)
     assert depths == {6, 8}
 

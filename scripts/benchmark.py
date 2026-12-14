@@ -17,14 +17,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import torch  # noqa: E402
+import torch  #noqa: E402
 
-from fdclosure.dataset import balanced_pool  # noqa: E402
-from fdclosure.model import ClosureNet, collate, loss_fn  # noqa: E402
-from fdclosure.train import take  # noqa: E402
+from fdclosure.dataset import balanced_pool  #noqa: E402
+from fdclosure.model import ClosureNet, collate, loss_fn  #noqa: E402
+from fdclosure.train import take  #noqa: E402
 
 ROUNDS, STEPS, BATCH = 5, 40, 64
-# Rounds x steps over the default sweep: 8 mixed runs plus 8 shallow runs, 40 epochs each.
+#Rounds x steps over the default sweep: 8 mixed runs plus 8 shallow runs, 40 epochs each.
 SWEEP_ROUND_STEPS = 564_000
 
 
@@ -35,7 +35,7 @@ def seconds_per_step(data, threads: int) -> float:
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
     index = torch.arange(BATCH)
     for step in range(STEPS + 5):
-        if step == 5:  # the first few steps are warm-up
+        if step == 5:  #the first few steps are warm-up
             started = time.perf_counter()
         batch = take(data, index)
         loss = loss_fn(model(batch), batch)

@@ -35,15 +35,14 @@ def _random_fds(rng: random.Random, n_attrs: int, n_fds: int, lhs_sizes) -> list
 
 
 def _random_start(rng: random.Random, n_attrs: int, sizes=(1, 2)) -> list[int]:
-    return rng.sample(range(n_attrs), rng.choice(sizes))  # (1, 2) is as in training
+    return rng.sample(range(n_attrs), rng.choice(sizes))  #sizes 1 and 2 are as in training
 
 
 def random_sets(n_attrs=TRAIN_ATTRS, n_fds=TRAIN_FDS, lhs_sizes=(1, 2),
                 start_sizes=(1, 2)) -> Callable:
     """Random FDs, as in training unless an argument says otherwise.
 
-    Problems where nothing at all can be derived are skipped: they say
-    little, and under some shifts they would be most of the sample.
+    Problems where nothing can be derived are skipped.
     """
     if max(start_sizes) < min(lhs_sizes):
         raise ValueError("no FD could ever fire: starting sets are smaller than every left side")
@@ -76,7 +75,7 @@ def cycle(rng: random.Random) -> Instance:
 
 
 def key(rng: random.Random) -> Instance:
-    """One attribute (a key) determines every other, plus five random FDs."""
+    """A key attribute determines every other, plus five random FDs."""
     hub = rng.randrange(TRAIN_ATTRS)
     fds = {FD.of([hub], a): None for a in range(TRAIN_ATTRS) if a != hub}
     for fd in _random_fds(rng, TRAIN_ATTRS, 5, (1, 2)):
@@ -100,11 +99,10 @@ def merge(rng: random.Random) -> Instance:
     return _instance(TRAIN_ATTRS, fds, start)
 
 
-# name -> (what changed, generator)
+#name -> what changed, generator
 SHIFTS: dict[str, tuple[str, Callable]] = {
     "as trained": ("random, 16 attributes, 20 FDs, left sides of 1-2", random_sets()),
-    # A left side of 3 can only fire from a starting set of at least 3, so
-    # this shift has to use larger starting sets too.
+    #A left side of 3 needs a starting set of at least 3.
     "left sides 3-4": ("left sides of 3 or 4 attributes, starting sets of 4 to 6",
                        random_sets(lhs_sizes=(3, 4), start_sizes=(4, 5, 6))),
     "left sides 1-4": ("left sides of 1 to 4 attributes", random_sets(lhs_sizes=(1, 2, 3, 4))),

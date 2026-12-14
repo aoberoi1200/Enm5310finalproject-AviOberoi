@@ -1,8 +1,8 @@
 """Print a few small instances with their closures, for checking by hand.
 
 Usage:
-    python scripts/show_examples.py            # 5 examples, seed 0
-    python scripts/show_examples.py 10 42      # 10 examples, seed 42
+    python scripts/show_examples.py            #5 examples, seed 0
+    python scripts/show_examples.py 10 42      #10 examples, seed 42
 """
 
 import random
@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from fdclosure.generate import format_instance, random_instance  # noqa: E402
+from fdclosure.generate import format_instance, random_instance  #noqa: E402
 
 
 def main() -> None:

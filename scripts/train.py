@@ -1,12 +1,12 @@
 """Train one network and score it at every depth.
 
 Usage:
-    python scripts/train.py --rounds 3                    # mixed depths
-    python scripts/train.py --rounds 3 --design shallow   # depth <= 3 only
+    python scripts/train.py --rounds 3                    #mixed depths
+    python scripts/train.py --rounds 3 --design shallow   #depth <= 3 only
     python scripts/train.py --rounds 3 --seed 1
 
 Designs:
-    mixed    train on problems of every depth (default)
+    mixed    train on problems of every depth, the default
     shallow  train only on problems of depth at most --rounds
 
 Scores are computed on the validation file. Each run is saved under
@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from fdclosure.train import TrainConfig, format_scores, save_run, train  # noqa: E402
+from fdclosure.train import TrainConfig, format_scores, save_run, train  #noqa: E402
 
 
 def main() -> None:
@@ -34,7 +34,7 @@ def main() -> None:
     p.add_argument("--batch-size", type=int, default=64)
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--threads", type=int, default=0, help="CPU threads (0 = PyTorch default)")
+    p.add_argument("--threads", type=int, default=0, help="CPU threads, 0 for the PyTorch default")
     p.add_argument("--data", type=Path, default=ROOT / "data")
     p.add_argument("--out", type=Path, default=ROOT / "runs")
     args = p.parse_args()

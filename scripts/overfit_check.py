@@ -2,8 +2,7 @@
 
 Trains a K-round network on 32 problems of depth at most K, with no held-out
 data, until it gets every one of them right. A network that cannot do this
-has a bug; one that can is ready for real training. This says nothing about
-how well it generalizes.
+has a bug.
 
 Usage:
     python scripts/overfit_check.py
@@ -17,10 +16,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import torch  # noqa: E402
+import torch  #noqa: E402
 
-from fdclosure.dataset import load_jsonl  # noqa: E402
-from fdclosure.model import ClosureNet, accuracy, collate, loss_fn  # noqa: E402
+from fdclosure.dataset import load_jsonl  #noqa: E402
+from fdclosure.model import ClosureNet, accuracy, collate, loss_fn  #noqa: E402
 
 
 def main() -> None:

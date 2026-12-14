@@ -20,8 +20,8 @@ DESIGNS = {"mixed": "every depth", "shallow": "shallow only"}
 def find_networks(runs: str | Path) -> dict[str, dict]:
     """Every ensemble worth testing, keyed by a short name.
 
-    Table readers of both kinds and both designs, the rule reader with the
-    most rounds (trained on every depth), and any looped rule readers.
+    Table readers of both kinds and both designs, the mixed-design rule
+    reader with the most rounds, and any looped rule readers.
     """
     runs = Path(runs)
     found: dict[str, dict] = {}

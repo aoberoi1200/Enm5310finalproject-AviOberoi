@@ -7,11 +7,11 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from fdclosure import FD, closure_depths  # noqa: E402
-from fdclosure.dataset import balanced_pool, save_jsonl, split_pool  # noqa: E402
-from fdclosure.generate import Instance  # noqa: E402
-from fdclosure.model import collate  # noqa: E402
-from fdclosure.train import (  # noqa: E402
+from fdclosure import FD, closure_depths  #noqa: E402
+from fdclosure.dataset import balanced_pool, save_jsonl, split_pool  #noqa: E402
+from fdclosure.generate import Instance  #noqa: E402
+from fdclosure.model import collate  #noqa: E402
+from fdclosure.train import (  #noqa: E402
     TrainConfig,
     accuracy_within_reach,
     by_depth,
@@ -32,11 +32,11 @@ def data_dir(tmp_path_factory):
 
 
 def test_by_depth_scores_each_depth_separately():
-    # Chain 0 -> 1 -> 2, attribute 3 unreachable; start = {0}.
+    #Chain 0 -> 1 -> 2, attribute 3 unreachable; start = {0}.
     fds = (FD.of([0], 1), FD.of([1], 2))
     inst = Instance(4, fds, frozenset([0]), closure_depths(fds, [0]))
     data = collate([inst])
-    prob = torch.tensor([[0.0, 0.9, 0.2, 0.1]])  # wrong only on attribute 2
+    prob = torch.tensor([[0.0, 0.9, 0.2, 0.1]])  #wrong only on attribute 2
     scores = by_depth(prob, data)
     assert set(scores) == {"not derivable", "1", "2"}
     assert scores["1"]["accuracy"] == 1.0 and scores["1"]["attributes"] == 1

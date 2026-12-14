@@ -1,23 +1,15 @@
 """Armstrong relations: one example table that stands in for a set of FDs.
 
-A set of attributes is *closed* under F when it equals its own closure.
-An Armstrong relation for F is a table that satisfies exactly the FDs that
-follow from F and violates every other FD. With such a table in hand, the
-question "is A in the closure of X?" needs no chaining:
+An Armstrong relation for F satisfies exactly the FDs that follow from F.
+With it, A is in the closure of X exactly when every pair of rows that
+agrees on all of X also agrees on A.
 
-    A is in the closure of X   exactly when   every pair of rows that
-    agrees on all of X also agrees on A.
+The table has one reference row of zeros and one row per meet-irreducible
+closed set M. That row matches the reference row on M and holds a fresh
+value everywhere else.
 
-The table built here has one reference row of zeros and one further row
-per *meet-irreducible* closed set M: that row equals the reference row on
-the attributes in M and holds its own fresh value everywhere else. The
-meet-irreducible closed sets are the closed sets that are not the
-intersection of other closed sets; every closed set is an intersection of
-them, which is why they are enough.
-
-Attribute sets are stored as bitmasks (bit a set = attribute a present).
-Everything is exact and brute force over all 2^n attribute sets, so it is
-meant for small n.
+Attribute sets are stored as bitmasks. Everything is brute force over all
+2^n attribute sets, so n must be small.
 """
 
 from __future__ import annotations
@@ -28,7 +20,7 @@ import numpy as np
 
 from fdclosure.closure import FD
 
-MAX_ATTRS = 20  # 2^20 attribute sets is about a million; beyond that, brute force is too slow
+MAX_ATTRS = 20  #brute force is too slow beyond 2^20 attribute sets
 
 
 def to_mask(attrs: Iterable[int]) -> int:
@@ -61,10 +53,10 @@ def closed_sets(fds: Sequence[FD], n_attrs: int) -> np.ndarray:
 def meet_irreducibles(fds: Sequence[FD], n_attrs: int) -> np.ndarray:
     """The closed sets that are not an intersection of other closed sets.
 
-    A closed set M (other than the full set) is meet-irreducible when the
-    closed sets strictly above it have an intersection strictly larger than
-    M. Every closed set strictly above M contains closure(M + a) for some
-    attribute a outside M, so it is enough to intersect those.
+    A closed set M other than the full set is meet-irreducible when the
+    closed sets strictly above it intersect to something larger than M.
+    Each of those contains the closure of M with one more attribute added,
+    so it is enough to intersect these closures.
     """
     table = closure_table(fds, n_attrs)
     full = np.uint32((1 << n_attrs) - 1)
@@ -74,7 +66,7 @@ def meet_irreducibles(fds: Sequence[FD], n_attrs: int) -> np.ndarray:
     for a in range(n_attrs):
         bit = np.uint32(1 << a)
         step = table[closed | bit]
-        step[(closed & bit) != 0] = full  # a is already in M: not a step up
+        step[(closed & bit) != 0] = full  #a is already in M
         above &= step
     return closed[above != closed]
 
@@ -82,8 +74,8 @@ def meet_irreducibles(fds: Sequence[FD], n_attrs: int) -> np.ndarray:
 def agree_table(fds: Sequence[FD], n_attrs: int) -> np.ndarray:
     """The Armstrong relation as a 0/1 array, one row per non-reference row.
 
-    Entry [i, a] is 1 when row i agrees with the reference row on attribute
-    a. Shape [rows, n_attrs], dtype float32.
+    Entry [i, a] is 1 when row i agrees with the reference row on attribute a.
+    Shape [rows, n_attrs], float32.
     """
     sets = meet_irreducibles(fds, n_attrs)
     return ((sets[:, None] >> np.arange(n_attrs, dtype=np.uint32)) & 1).astype(np.float32)
@@ -92,7 +84,7 @@ def agree_table(fds: Sequence[FD], n_attrs: int) -> np.ndarray:
 def armstrong_relation(fds: Sequence[FD], n_attrs: int) -> list[tuple[int, ...]]:
     """The Armstrong relation as an actual table of values.
 
-    Row 0 is all zeros. Row i (i >= 1) holds 0 on the attributes of the
+    Row 0 is all zeros. Each later row i holds 0 on the attributes of the
     i-th meet-irreducible closed set and the value i everywhere else.
     """
     rows = [tuple([0] * n_attrs)]
