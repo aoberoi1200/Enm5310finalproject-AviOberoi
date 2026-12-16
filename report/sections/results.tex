@@ -23,14 +23,12 @@ rule reader and at most 1 for a table reader. We test both designs at
 every depth.
 
 \paragraph{Reference and baselines.} Exact forward chaining
-(Definition~\ref{def:closure}) supplies the reference labels. As
-statistical baselines, we predicted each label from counts alone with
-a lookup table fitted on the training set. On the test set, always
-predicting the majority class scored 59.2\%, the number of dependencies
-with the attribute on the right 68.5\%, and that count with the size of
-the starting set 69.5\%. Our ablations change one choice at a time:
-sum or max aggregation in the table reader, mixed or shallow training,
-and separate or shared weights across rounds.
+(Definition~\ref{def:closure}) supplies the reference labels. We fitted
+the baselines on all 14{,}400 training instances. Always predicting the
+majority label gave 59.2\% test accuracy. For each attribute, we counted
+the dependencies with that attribute on the right and predicted the
+most frequent training label for that count. This lookup table scored
+68.5\%. Including the size of the starting set raised accuracy to 69.5\%.
 
 \paragraph{Networks.} We trained rule readers with $K=1,\dots,8$ rounds
 and separate weights for each round (Definition~\ref{def:reader}).
@@ -40,8 +38,9 @@ applies a ReLU, a linear layer and a second ReLU. Each attribute sums
 its incoming messages and updates its state with a gated recurrent
 unit. A linear readout gives the logit.
 The table reader passes messages from attributes to rows and back in
-one round, using either a sum or a coordinatewise maximum at both
-stages. Both readers use 64 hidden units.
+one round. For our ablation, we replaced the coordinatewise maximum
+with a sum at both stages, keeping the training design fixed.
+Both readers use 64 hidden units.
 
 In a one-seed pilot, we also trained a \emph{looped rule reader} that
 shares weights across rounds. We used instances of depth at most 3
@@ -60,10 +59,12 @@ the pilot, we trained each configuration from five seeds.
 \paragraph{Uncertainty.} For five predictions $p_1,\dots,p_5$, the
 ensemble predicts membership when their mean $\bar p$ exceeds 0.5.
 We measure total uncertainty by the binary entropy $H(\bar p)$ in bits
-and disagreement by $H(\bar p)-\frac15\sum_i H(p_i)$. Disagreement
-is the mutual information between the label and the choice of member, a
-common measure of epistemic uncertainty; the mean member entropy
-is then called aleatoric \citep{hullermeier2021}. We use the area
+and disagreement by $H(\bar p)-\frac15\sum_i H(p_i)$. For a fixed
+input, disagreement is the mutual information between a uniformly
+chosen ensemble member and a label drawn from its predictive
+distribution. Disagreement and mean member entropy are commonly
+used as measures of epistemic and aleatoric uncertainty, respectively
+\citep{hullermeier2021}. We use the area
 under the ROC curve (AUROC) to measure how well each score flags errors
 and, separately, attributes beyond reach (depth $>K$). In each case
 we compare against all other scored attributes. An AUROC of 1 is
@@ -83,20 +84,22 @@ reader. The staircase marks each rule reader's reach.}
 \label{fig:accuracy}
 \end{figure}
 
-In both designs, every rule-reader ensemble recognized all derivable
-attributes through depth $K$ (Figure~\ref{fig:accuracy}). For $K<8$,
-the first misses occurred at depth $K+1$. At $K=8$ the benchmark
-had no deeper attributes. Individual networks averaged at least
-99.9\% accuracy on derivable attributes within reach.
-The shallow ensembles missed every derivable attribute beyond depth
-$K$ and correctly rejected every non-derivable attribute.
+Every rule-reader ensemble found all derivable attributes through
+depth $K$ (Figure~\ref{fig:accuracy}). For $K<8$, the first misses
+came at depth $K+1$. The benchmark ends at depth 8. Individual networks
+averaged at least 99.9\% accuracy on derivable attributes within reach.
+Shallow ensembles missed all deeper attributes and correctly rejected
+every non-derivable one.
 
-The mixed readers recovered some deeper attributes at the cost of
-false positives. At $K=7$, for example, the ensemble correctly
-classified 48.9\% of depth-8 attributes. Accuracy on non-derivable
-attributes ranged from 65.0\% at $K=1$ to 99.8\% at $K=7$.
-Overall, only the shallow $K=1$ ensemble (68.8\%) fell below the best
-count baseline; the mixed $K=1$ ensemble scored 72.9\%.
+\looseness=-1 Mixed training recovered some deeper attributes
+(48.9\% at depth 8 for $K=7$) but also led to false positives.
+Accuracy on non-derivable attributes rose from 65.0\% at $K=1$ to
+99.8\% at $K=7$.
+
+Across all 25{,}942 scored attributes, the $K=1$ ensembles scored
+72.9\% (mixed) and 68.8\% (shallow). Only the shallow $K=1$ ensemble
+fell below the 69.5\% baseline fitted on all depths. Refitting the same
+count predictor on that ensemble's 3{,}200 training instances gave 59.2\%.
 
 Theorem~\ref{thm:local} concerns a pair of inputs that look identical
 at the target attribute. It tells us neither how often the reader will
@@ -247,10 +250,9 @@ mixing left sides of sizes 1 to 4 reduced accuracy even with ordinary
 starting sets. One possibility is that the reader had never learned
 to handle sums of more than two attribute states.
 
-\paragraph{The looped rule reader.} \looseness=-1 In the one-seed pilot, the looped
-reader scored 100.0\% on every test set with one or two attributes per
-left side, including the chain and ring of depth 15. Reusing one update
-allowed it to follow longer chains than it saw in training
-\citep{schwarzschild2021}. Its predictions stabilized within 16 rounds
-on every test set, well short of the cap of 32. It still made errors
-on wider left sides (Table~\ref{tab:shifts}).
+\paragraph{The looped rule reader.} \looseness=-1 In the one-seed pilot, the
+reader scored 100.0\% on all tests with one or two attributes per left
+side, including the depth-15 chain and ring \citep[cf.][]{schwarzschild2021}.
+Predictions stabilized within 16 rounds on all tests (cap 32).
+The reader still erred on wider left sides (Table~\ref{tab:shifts}).
+The pilot also varied the number of rounds, so it cannot isolate the effect of weight sharing.
