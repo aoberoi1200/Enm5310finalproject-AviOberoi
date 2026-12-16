@@ -3,7 +3,9 @@
     python scripts/check_baselines.py
 
 The count baselines predict each label from surface counts alone, using a
-lookup fitted on the training set. Overall accuracy is the share of scored
+lookup fitted on the training set. The best one is also refitted on the
+training instances of depth at most 1, which are all that the shallow
+one-round rule reader trains on. Overall accuracy is the share of scored
 test attributes an ensemble gets right, read from the saved results.
 Writes results/count_baselines.json. Needs no trained networks.
 """
@@ -41,6 +43,17 @@ def main() -> None:
     for name, accuracy in out["baselines"].items():
         print(f"  {name:<34} {100 * accuracy:5.1f}%")
     best = max(out["baselines"].values())
+
+    #The same predictor, fitted on the shallow one-round reader's training set
+    best_name = max(out["baselines"], key=out["baselines"].get)
+    shallow_train = load_jsonl(args.data / "train.jsonl", max_depth=1)
+    refit = count_baselines(shallow_train, test)[best_name]
+    out["refit_on_depth_at_most_1"] = {
+        "predictor": best_name,
+        "training_instances": len(shallow_train),
+        "accuracy": refit,
+    }
+    print(f"  {'best one, refitted on depth <= 1':<34} {100 * refit:5.1f}%")
 
     rules = json.loads((args.results / "ensemble_test.json").read_text())["designs"]
     for design in ("mixed", "shallow"):

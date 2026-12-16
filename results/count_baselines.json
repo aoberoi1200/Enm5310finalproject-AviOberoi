@@ -25,5 +25,10 @@
   "rules shallow K=8": 1.0,
   "max table mixed": 1.0,
   "max table shallow": 1.0
+ },
+ "refit_on_depth_at_most_1": {
+  "predictor": "both, plus size of start set",
+  "training_instances": 3200,
+  "accuracy": 0.5920514994988821
  }
 }
