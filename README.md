@@ -18,7 +18,7 @@ Learned models increasingly stand in for exact, step-by-step procedures. A model
 
 ## What we found
 
-- **A network with $K$ rounds gets every derivable attribute up to depth $K$ right and fails beyond it.** This matches a locality argument: after $K$ rounds an attribute has only seen what lies within $K$ rule applications of it.
+- **A network with $K$ rounds gets every derivable attribute up to depth $K$ right, and its first misses come at depth $K+1$.** Trained on shallow problems only, it misses every deeper attribute; trained on every depth, it recovers some of them at the cost of false positives. A locality argument shows that no training removes the limit: after $K$ rounds an attribute has only seen what lies within $K$ rule applications of it, so two inputs that differ only farther away get the same answer even when their correct answers differ.
 - **Copies of the network largely agree beyond their reach, even when they are wrong.** Trained on every depth, each copy gives nearly the same hedged, calibrated probability, so most of the uncertainty sits in each network's own output. The disagreement between copies is small, yet it still ranks the ensemble's errors almost as well as the total uncertainty does (AUROC 0.71 to 0.99 against 0.79 to 0.99). Trained on shallow problems only, every copy is confidently wrong and neither measure reliably flags the errors.
 - **The limit belongs to the form of the input.** Given the same dependency set as a table (its Armstrong relation) in place of a list of rules, a network with a single round is correct at every depth, including when it has only ever trained on problems of depth 1.
 
@@ -46,7 +46,7 @@ Closure makes a clean test case. Exact answers are cheap to compute, so every pr
 
 ## Dataset
 
-Every instance has 16 attributes and exactly 20 functional dependencies, so shallow and deep instances differ in depth and not in size.
+Every instance has 16 attributes and exactly 20 functional dependencies, so shallow and deep instances differ in depth and not in size. Counts alone do not give the label away: on the test set, always guessing the majority label is right 59.2% of the time, a lookup on the number of dependencies that derive the attribute 68.5%, and that count together with the size of the starting set 69.5%. The labels themselves come from exact forward chaining.
 
 Random rule sets are mostly shallow: about 40% of random instances derive nothing, and about 1 in 350 reaches depth 8. The dataset is balanced by rejection sampling so that every depth from 0 to 8 has the same number of instances: 2,000 per depth, 18,000 in all.
 
@@ -86,11 +86,14 @@ python scripts/analyze_ensemble.py   #score the five-copy ensembles on the test 
 python scripts/plot_uncertainty.py   #plot uncertainty by depth and calibration
 python scripts/train_table.py        #train the one-round table reader, five copies
 python scripts/analyze_table.py      #score the table reader on the test problems
+python scripts/train_table.py --aggregate sum     #the same reader with sums in place of maxima
+python scripts/analyze_table.py --aggregate sum   #score the sum readers
 python scripts/plot_readers.py       #plot the rule readers against the table reader
 python scripts/check_start_sizes.py  #ask about starting sets larger than any seen in training
 python scripts/check_shifts.py       #test on dependency sets unlike the training data
 python scripts/check_shallow_confidence.py  #per-attribute confidence of shallow-trained readers beyond reach
 python scripts/check_reach_and_rounds.py   #train/test dependency-set overlap, accuracy by depth on shifted sets, looped reader's rounds
+python scripts/check_baselines.py    #count baselines next to each ensemble's overall accuracy
 python scripts/make_report_figures.py  #rebuild the report's figures and tables from results/
 python -m pytest                     #run the tests
 ```
@@ -100,6 +103,8 @@ The files in `results/` are committed, so `make_report_figures.py` rebuilds ever
 `make_dataset.py` writes `data/train.jsonl`, `data/val.jsonl`, `data/test.jsonl`, and `figures/depth_histogram.png`, and prints the shortcut check. The dataset is seeded and not committed; rebuild it with the command above.
 
 `show_examples.py` takes an optional count and seed: `python scripts/show_examples.py 10 42`.
+
+To re-check the proofs, paste `formal/FDClosure.lean` into the Lean 4 web editor at [live.lean-lang.org](https://live.lean-lang.org), which loads Mathlib. It should report no errors and no warnings, and the `#print axioms` lines at the end should list only the three standard axioms. The file was last checked there on 8 December 2026 with Lean v4.37.0-rc2. The repository carries no Lean toolchain files, so a local check needs a Mathlib project around the file.
 
 ## Repository layout
 
@@ -134,6 +139,7 @@ The files in `results/` are committed, so `make_report_figures.py` rebuilds ever
 | `scripts/check_start_sizes.py` | Re-asks the test problems with starting sets of 1 to 8 attributes; writes `results/start_sizes_test.json` |
 | `scripts/check_shallow_confidence.py` | For each shallow-trained rule reader, the largest probability, total uncertainty and disagreement on any single attribute beyond its reach; writes `results/shallow_beyond_reach.json` |
 | `scripts/check_reach_and_rounds.py` | Three checks behind statements in the report: whether any validation or test dependency set also occurs in training, the deepest rule reader's accuracy by attribute depth on the chain, ring and wide-left-side sets, and how many rounds the looped reader runs before it stops; writes `results/reach_and_rounds.json` |
+| `scripts/check_baselines.py` | Count baselines on the test set next to each ensemble's overall accuracy, read from `results/`; writes `results/count_baselines.json`. Needs the dataset but no trained networks |
 | `scripts/make_report_figures.py` | Draws the report's figures (accuracy and uncertainty by depth, plus a depth histogram and a calibration plot not used in the 10-page report) and writes its three tables from `results/`, into `report/figures/` and `report/tables/` |
 | `scripts/check_shifts.py` | Tests every trained network on shifted dependency sets (longer left sides, more or fewer FDs or attributes, chains, cycles); writes `results/shifts.json` |
 | `scripts/show_examples.py` | Prints small instances for checking closures by hand |

@@ -2,7 +2,7 @@
 
 \subsection{Setup}\label{sec:setup}
 
-\paragraph{Data.} Each instance has 16 attributes and 20 dependencies.
+\paragraph{Data.} \looseness=-1 Each instance has 16 attributes and 20 dependencies.
 We draw one or two attributes for each left side and for the starting
 set. Fixing the number of dependencies rules out a simple shortcut
 for inferring depth. We define \emph{instance depth} as the greatest
@@ -21,6 +21,16 @@ validation cover all nine depths. In the \emph{shallow} design, we
 restrict both splits to instances of depth at most $K$ for a $K$-round
 rule reader and at most 1 for a table reader. We test both designs at
 every depth.
+
+\paragraph{Reference and baselines.} Exact forward chaining
+(Definition~\ref{def:closure}) supplies the reference labels. As
+statistical baselines, we predicted each label from counts alone with
+a lookup table fitted on the training set. On the test set, always
+predicting the majority class scored 59.2\%, the number of dependencies
+with the attribute on the right 68.5\%, and that count with the size of
+the starting set 69.5\%. Our ablations change one choice at a time:
+sum or max aggregation in the table reader, mixed or shallow training,
+and separate or shared weights across rounds.
 
 \paragraph{Networks.} We trained rule readers with $K=1,\dots,8$ rounds
 and separate weights for each round (Definition~\ref{def:reader}).
@@ -50,7 +60,10 @@ the pilot, we trained each configuration from five seeds.
 \paragraph{Uncertainty.} For five predictions $p_1,\dots,p_5$, the
 ensemble predicts membership when their mean $\bar p$ exceeds 0.5.
 We measure total uncertainty by the binary entropy $H(\bar p)$ in bits
-and disagreement by $H(\bar p)-\frac15\sum_i H(p_i)$. We use the area
+and disagreement by $H(\bar p)-\frac15\sum_i H(p_i)$. Disagreement
+is the mutual information between the label and the choice of member, a
+common measure of epistemic uncertainty; the mean member entropy
+is then called aleatoric \citep{hullermeier2021}. We use the area
 under the ROC curve (AUROC) to measure how well each score flags errors
 and, separately, attributes beyond reach (depth $>K$). In each case
 we compare against all other scored attributes. An AUROC of 1 is
@@ -75,7 +88,6 @@ attributes through depth $K$ (Figure~\ref{fig:accuracy}). For $K<8$,
 the first misses occurred at depth $K+1$. At $K=8$ the benchmark
 had no deeper attributes. Individual networks averaged at least
 99.9\% accuracy on derivable attributes within reach.
-
 The shallow ensembles missed every derivable attribute beyond depth
 $K$ and correctly rejected every non-derivable attribute.
 
@@ -83,6 +95,8 @@ The mixed readers recovered some deeper attributes at the cost of
 false positives. At $K=7$, for example, the ensemble correctly
 classified 48.9\% of depth-8 attributes. Accuracy on non-derivable
 attributes ranged from 65.0\% at $K=1$ to 99.8\% at $K=7$.
+Overall, only the shallow $K=1$ ensemble (68.8\%) fell below the best
+count baseline; the mixed $K=1$ ensemble scored 72.9\%.
 
 Theorem~\ref{thm:local} concerns a pair of inputs that look identical
 at the target attribute. It tells us neither how often the reader will
@@ -233,7 +247,7 @@ mixing left sides of sizes 1 to 4 reduced accuracy even with ordinary
 starting sets. One possibility is that the reader had never learned
 to handle sums of more than two attribute states.
 
-\paragraph{The looped rule reader.} In the one-seed pilot, the looped
+\paragraph{The looped rule reader.} \looseness=-1 In the one-seed pilot, the looped
 reader scored 100.0\% on every test set with one or two attributes per
 left side, including the chain and ring of depth 15. Reusing one update
 allowed it to follow longer chains than it saw in training

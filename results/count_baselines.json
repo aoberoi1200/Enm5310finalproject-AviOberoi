@@ -1,0 +1,29 @@
+{
+ "split": "test",
+ "baselines": {
+  "always guess the majority label": 0.5918973093824685,
+  "number of FDs": 0.5918973093824685,
+  "FDs deriving the attribute": 0.6845655693470049,
+  "both, plus size of start set": 0.6952817824377457
+ },
+ "ensembles": {
+  "rules mixed K=1": 0.7287795852285868,
+  "rules mixed K=2": 0.8344383625009637,
+  "rules mixed K=3": 0.9018194433736797,
+  "rules mixed K=4": 0.9454937938478144,
+  "rules mixed K=5": 0.973132372214941,
+  "rules mixed K=6": 0.9861999845809883,
+  "rules mixed K=7": 0.9939094904016652,
+  "rules mixed K=8": 1.0,
+  "rules shallow K=1": 0.6878421093207925,
+  "rules shallow K=2": 0.7720299128825843,
+  "rules shallow K=3": 0.8408372523321255,
+  "rules shallow K=4": 0.8972708349394803,
+  "rules shallow K=5": 0.9395574743658931,
+  "rules shallow K=6": 0.970819520468738,
+  "rules shallow K=7": 0.9909413306607047,
+  "rules shallow K=8": 1.0,
+  "max table mixed": 1.0,
+  "max table shallow": 1.0
+ }
+}
